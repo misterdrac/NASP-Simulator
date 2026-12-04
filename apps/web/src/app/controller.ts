@@ -37,21 +37,17 @@ import {
 } from '@nasp/study-core/v21/exam.mjs';
 import type { Draft, Field, ResultEntry, SessionKind, SessionResult, Totals } from '@nasp/study-core';
 import { adventHouseMarkup, mountAdvent } from '../views/advent-view.ts';
+import { syncThemeColor } from './preferences.ts';
 import { completedCount, kindOf, questionFor } from './questions.ts';
 import type { AppState, ClientSession, ShownQuestion, StudyStore, View } from './types.ts';
+import { ui } from '@lang/ui.ts';
 
 const isTimed = (kind: string) => kind === 'mock' || kind === 'final';
-const submitLabels: Record<SessionKind, string> = {
-  final: 'Predaj završni',
-  mock: 'Predaj kolokvij',
-  theory: 'Predaj kviz',
-  problems: 'Predaj vježbu',
-  retry: 'Predaj vježbu'
-};
+const submitLabels: Record<SessionKind, string> = ui.submitLabels;
 const routes: Record<string, string> = { lectures: '#predavanja', bank: '#banka-pitanja', proofs: '#dokazi', advent: '#advent' };
 const lectureTitle = Object.fromEntries(lectures) as Record<string, string>;
 const typeById = Object.fromEntries(types.map(type => [type.id, type]));
-const nameFor = (scope: string) => lectureTitle[scope] ?? typeById[scope]?.title ?? 'Mješovita vježba';
+const nameFor = (scope: string) => lectureTitle[scope] ?? typeById[scope]?.title ?? ui.common.mixedPractice;
 const headingFor = (exam: number) => exams[exam as 1 | 2 | 3].title + ' · ' + exams[exam as 1 | 2 | 3].range;
 
 let store: StudyStore;
@@ -87,7 +83,7 @@ function syncScrollOffsets() {
 }
 
 function storageError() {
-  storageNote.textContent = 'Preglednik ne može spremiti podatke. Promjene mogu nestati nakon osvježavanja.';
+  storageNote.textContent = ui.storageError;
   storageNote.hidden = false;
 }
 
@@ -106,7 +102,7 @@ function applyTheme() {
   const dark = state.theme ? state.theme === 'dark' : systemTheme.matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   themeToggle.setAttribute('aria-pressed', String(dark));
-  (document.querySelector('meta[name="theme-color"]') as HTMLMetaElement).content = dark ? '#161c18' : '#f8f9f7';
+  syncThemeColor();
 }
 
 function confirmChange(title: string, description: string, label: string, action: () => void, destructive = true) {
@@ -128,9 +124,9 @@ function start(scope = state.selections[state.exam], kind = state.kind, exam = s
   const active = state.sessions[kind];
   if (active && !active.finished) {
     confirmChange(
-      'Započeti novu sesiju?',
-      'Sesija u tijeku i njezini odgovori bit će obrisani.',
-      'Započni novu sesiju',
+      ui.confirm.newSessionTitle,
+      ui.confirm.newSessionDescription,
+      ui.confirm.newSessionAction,
       () => void createSession(scope, kind, exam, active)
     );
     return;
@@ -186,7 +182,7 @@ function time(seconds: number) {
   return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-function showInvalidNumber(index: number, invalid: number, message = 'Upiši valjan broj ili ostavi polje prazno.') {
+function showInvalidNumber(index: number, invalid: number, message = ui.invalidNumber) {
   if (state.view !== 'question') openView('question');
   if (state.view !== 'question') return;
   jumpToItem(index);
@@ -214,16 +210,10 @@ function finish() {
     if (invalid >= 0) return showInvalidNumber(index, invalid);
     if (fieldsStatus(fields as Field[], draft) !== 'complete') incomplete++;
   }
-  const detail = incomplete ? 'Broj stavki bez potpunog odgovora: ' + incomplete + '. ' : '';
+  const detail = incomplete ? ui.confirm.incompleteItems(incomplete) : '';
   const title =
-    kind === 'final' ? 'Predati probni završni?' : kind === 'mock' ? 'Predati probni kolokvij?' : 'Predati cijelu sesiju?';
-  confirmChange(
-    title,
-    detail + 'Nakon predaje možeš pregledati bodove i rješenja.',
-    submitLabels[kind],
-    () => void finishSession(kind, round),
-    false
-  );
+    kind === 'final' ? ui.confirm.submitFinalTitle : kind === 'mock' ? ui.confirm.submitMockTitle : ui.confirm.submitSessionTitle;
+  confirmChange(title, detail + ui.confirm.submitDescription, submitLabels[kind], () => void finishSession(kind, round), false);
 }
 
 async function finishSession(kind: SessionKind, round: ClientSession) {
@@ -251,7 +241,7 @@ async function finishSession(kind: SessionKind, round: ClientSession) {
 function deleteSession() {
   if (!session || session.finished) return;
   const target = session;
-  confirmChange('Obrisati sesiju u tijeku?', 'Dosad uneseni odgovori bit će obrisani.', 'Obriši sesiju', async () => {
+  confirmChange(ui.confirm.deleteSessionTitle, ui.confirm.deleteSessionDescription, ui.common.deleteSession, async () => {
     if (target.finished) return;
     if (!(await store.discardSession(state.kind, target))) return;
     state.sessions[state.kind] = null;
@@ -261,23 +251,18 @@ function deleteSession() {
 }
 
 function deleteResult(id: string) {
-  confirmChange(
-    'Obrisati spremljeni rezultat?',
-    'Sesija će biti uklonjena iz povijesti i statistike.',
-    'Obriši rezultat',
-    async () => {
-      if (!(await store.deleteResult(id))) {
-        storageError();
-        return;
-      }
-      for (const kind of Object.keys(state.sessions) as SessionKind[]) {
-        if (state.sessions[kind]?.id === id) state.sessions[kind] = null;
-      }
-      session = state.sessions[state.kind];
-      state.reviewId = null;
-      openView('stats');
+  confirmChange(ui.confirm.deleteResultTitle, ui.confirm.deleteResultDescription, ui.common.deleteResult, async () => {
+    if (!(await store.deleteResult(id))) {
+      storageError();
+      return;
     }
-  );
+    for (const kind of Object.keys(state.sessions) as SessionKind[]) {
+      if (state.sessions[kind]?.id === id) state.sessions[kind] = null;
+    }
+    session = state.sessions[state.kind];
+    state.reviewId = null;
+    openView('stats');
+  });
 }
 
 function openView(view: View) {
@@ -305,7 +290,9 @@ function openPractice({ kind, exam, scope }: { kind: SessionKind; exam: number; 
 
 function selectExam() {
   return (
-    '<label for="exam-select">Kolokvij<select id="exam-select">' +
+    '<label for="exam-select">' +
+    ui.common.exam +
+    '<select id="exam-select">' +
     ([1, 2] as const)
       .map(id => '<option value="' + id + '"' + (id === state.exam ? ' selected' : '') + '>' + exams[id].title + '</option>')
       .join('') +
@@ -316,13 +303,17 @@ function selectExam() {
 function studyFilters() {
   const scope = state.selections[state.exam];
   const lessons = [
-    ['mixed', 'Sva predavanja'],
+    ['mixed', ui.common.allLectures],
     ...exams[state.exam as 1 | 2].lectures.map(([id, title]) => [id, id + ' · ' + title])
   ];
   return (
-    '<div class="study-filters" role="group" aria-label="Odabir gradiva">' +
+    '<div class="study-filters" role="group" aria-label="' +
+    ui.filters.groupLabel +
+    '">' +
     selectExam() +
-    '<label for="lecture-select">Gradivo<select id="lecture-select">' +
+    '<label for="lecture-select">' +
+    ui.common.material +
+    '<select id="lecture-select">' +
     lessons
       .map(([id, title]) => '<option value="' + id + '"' + (scope === id ? ' selected' : '') + '>' + title + '</option>')
       .join('') +
@@ -418,9 +409,17 @@ function emptySummary() {
     modeName(state.kind) +
     ' · ' +
     headingFor(session!.exam) +
-    '</p><h1 tabindex="-1">Sažetak sesije</h1></header><p class="empty-state">Nema obrađenih stavki za spremanje u povijest.</p>' +
-    '<div class="summary-actions"><button type="button" class="button primary" data-action="catalog">Odaberi novu vježbu</button>' +
-    '<button type="button" class="button secondary" data-action="stats">Statistika</button></div>'
+    '</p><h1 tabindex="-1">' +
+    ui.summary.title +
+    '</h1></header><p class="empty-state">' +
+    ui.summary.noProcessedItems +
+    '</p>' +
+    '<div class="summary-actions"><button type="button" class="button primary" data-action="catalog">' +
+    ui.common.chooseNewPractice +
+    '</button>' +
+    '<button type="button" class="button secondary" data-action="stats">' +
+    ui.common.statistics +
+    '</button></div>'
   );
 }
 
@@ -429,7 +428,9 @@ function sessionControls() {
     '<button type="button" class="button text-button" data-action="finish">' +
     submitLabels[state.kind] +
     '</button>' +
-    '<button type="button" class="button text-button danger-text" data-action="delete-session">Obriši sesiju</button>'
+    '<button type="button" class="button text-button danger-text" data-action="delete-session">' +
+    ui.common.deleteSession +
+    '</button>'
   );
 }
 
@@ -439,7 +440,9 @@ function resumeCard(heading: string, detail: string) {
     heading +
     '</strong><br>' +
     detail +
-    '</p><div class="launch-actions"><button type="button" class="button secondary" data-action="resume">Nastavi sesiju</button>' +
+    '</p><div class="launch-actions"><button type="button" class="button secondary" data-action="resume">' +
+    ui.common.resumeSession +
+    '</button>' +
     sessionControls() +
     '</div></div>'
   );
@@ -447,38 +450,45 @@ function resumeCard(heading: string, detail: string) {
 
 function durationSetting() {
   return (
-    '<label for="exam-minutes">Vremenski limit (min) <input id="exam-minutes" type="number" min="' +
+    '<label for="exam-minutes">' +
+    ui.filters.timeLimit +
+    ' <input id="exam-minutes" type="number" min="' +
     minExamMinutes +
     '" max="' +
     maxExamMinutes +
     '" step="1" required value="' +
     state.examMinutes +
-    '" aria-label="Vremenski limit u minutama" aria-describedby="exam-minutes-range"><small id="exam-minutes-range">' +
-    minExamMinutes +
-    '–' +
-    maxExamMinutes +
-    ' minuta</small></label>'
+    '" aria-label="' +
+    ui.filters.timeLimitAria +
+    '" aria-describedby="exam-minutes-range"><small id="exam-minutes-range">' +
+    ui.filters.timeLimitRange(minExamMinutes, maxExamMinutes) +
+    '</small></label>'
   );
 }
 
 function runningExamTime() {
   const seconds = remainingExamSeconds(session!.deadline!);
   return (
-    ' · Vrijeme <strong id="exam-remaining"' + (seconds <= 0 ? ' class="over"' : '') + '>' + formatExamTime(seconds) + '</strong>'
+    ui.ready.examTimePrefix +
+    '<strong id="exam-remaining"' +
+    (seconds <= 0 ? ' class="over"' : '') +
+    '>' +
+    formatExamTime(seconds) +
+    '</strong>'
   );
 }
 
 function mixedReady(kind: SessionKind) {
   const mock = kind === 'mock';
   const topics = mock ? [] : retryTopics(savedResults(), state.exam);
-  const heading = mock ? 'Probni kolokvij' : 'Ponovi greške';
-  const intro = mock
-    ? 'Zadaci i teorijska pitanja iz svih šest predavanja odabranog kolokvija.'
-    : 'Vježbaj teme u kojima si zadnji put pogriješio, osvojio dio bodova ili preskočio stavku.';
+  const heading = mock ? ui.modeNames.mock : ui.modeNames.retry;
+  const intro = mock ? ui.ready.mockIntro : ui.ready.retryIntro;
   const count = mock ? state.mockLength : Math.min(topics.length, 8);
   const composition = mockComposition(count);
   const length = mock
-    ? '<label>Broj stavki<select id="mock-length">' +
+    ? '<label>' +
+      ui.common.itemCount +
+      '<select id="mock-length">' +
       mockLengths
         .map(size => '<option value="' + size + '"' + (size === count ? ' selected' : '') + '>' + size + '</option>')
         .join('') +
@@ -489,16 +499,10 @@ function mixedReady(kind: SessionKind) {
     ? ''
     : mock
       ? runningExamTime()
-      : ' · ' + completedCount(session!, state.kind) + '/' + session!.plan.length + ' odgovoreno';
+      : ' · ' + ui.common.answeredOf(completedCount(session!, state.kind), session!.plan.length);
   const description = mock
-    ? composition.problems +
-      ' zadataka · ' +
-      composition.theory +
-      ' teorijska pitanja · ' +
-      examPoints.mock +
-      ' bodova' +
-      (count === 7 ? ' · 5 po pitanju' : '')
-    : 'Broj stavki za ponavljanje: ' + count;
+    ? ui.ready.mockDescription(composition.problems, composition.theory, examPoints.mock, count === 7)
+    : ui.ready.retryDescription(count);
   return (
     '<header class="intro"><h1 tabindex="-1">' +
     heading +
@@ -507,22 +511,26 @@ function mixedReady(kind: SessionKind) {
     '</p></header>' +
     '<div class="study-filters' +
     (mock ? ' mock-filters' : '') +
-    '" role="group" aria-label="Postavke sesije">' +
+    '" role="group" aria-label="' +
+    ui.filters.sessionSettings +
+    '">' +
     selectExam() +
     length +
     (mock ? durationSetting() : '') +
     '</div>' +
-    (active ? resumeCard('Sesija u tijeku', headingFor(session!.exam) + activeTime) : '') +
+    (active ? resumeCard(ui.common.sessionInProgress, headingFor(session!.exam) + activeTime) : '') +
     (count
-      ? '<section class="launch" aria-label="Pokreni sesiju"><div><h2>' +
+      ? '<section class="launch" aria-label="' +
+        ui.common.startSessionLabel +
+        '"><div><h2>' +
         headingFor(state.exam) +
         '</h2><p>' +
         description +
         '</p></div>' +
         '<button type="button" class="button primary" data-action="start">' +
-        (mock ? 'Započni probni kolokvij' : 'Započni ponavljanje') +
+        (mock ? ui.ready.startMock : ui.ready.startRetry) +
         '</button></section>'
-      : '<p class="empty-state">Za ovaj kolokvij nema spremljenih pogrešaka za ponavljanje.</p>')
+      : '<p class="empty-state">' + ui.ready.noRetryMistakes + '</p>')
   );
 }
 
@@ -530,27 +538,36 @@ function finalReady() {
   const count = state.finalLength;
   const { problems, theory, proof } = finalComposition(count);
   const active = session && !session.finished;
-  const breakdown = [
-    problems + ' zadataka',
-    theory + ' klasičnih teorijskih pitanja',
-    proof + (proof === 1 ? ' pisani dokaz (*)' : ' pisana dokaza (*)'),
-    examPoints.final + ' bodova'
-  ].join(' · ');
+  const breakdown = ui.ready.finalBreakdown(problems, theory, proof, examPoints.final);
   return (
-    '<header class="intro"><h1 tabindex="-1">Probni završni</h1><p>P01–P12 · Gradivo obaju kolokvija.</p></header>' +
-    (active ? resumeCard('Završni u tijeku', session!.plan.length + ' stavki' + runningExamTime()) : '') +
-    '<div class="study-filters"><label>Broj stavki<select id="final-length">' +
+    '<header class="intro"><h1 tabindex="-1">' +
+    ui.modeNames.final +
+    '</h1><p>' +
+    ui.ready.finalRange +
+    '</p></header>' +
+    (active ? resumeCard(ui.ready.finalInProgress, ui.common.itemsCount(session!.plan.length) + runningExamTime()) : '') +
+    '<div class="study-filters"><label>' +
+    ui.common.itemCount +
+    '<select id="final-length">' +
     finalLengths
       .map(length => '<option value="' + length + '"' + (length === count ? ' selected' : '') + '>' + length + '</option>')
       .join('') +
     '</select></label>' +
     durationSetting() +
     '</div>' +
-    '<section class="launch" aria-label="Pokreni završni"><div><h2>Sastav ispita</h2><p>' +
+    '<section class="launch" aria-label="' +
+    ui.ready.startFinalLabel +
+    '"><div><h2>' +
+    ui.ready.examComposition +
+    '</h2><p>' +
     breakdown +
     '</p></div>' +
-    '<button type="button" class="button primary" data-action="start">Započni završni</button></section>' +
-    '<p class="task-reference">Oznaka * označava pisani dokaz. Nakon predaje usporedi ga s modelom i spremi samoprocjenu.</p>'
+    '<button type="button" class="button primary" data-action="start">' +
+    ui.ready.startFinal +
+    '</button></section>' +
+    '<p class="task-reference">' +
+    ui.ready.proofFootnote +
+    '</p>'
   );
 }
 
@@ -563,14 +580,14 @@ function ready() {
   const theory = state.kind === 'theory';
   const active = session && !session.finished;
   const included = mixed ? exam.lectures : exam.lectures.filter(([id]) => id === scope);
-  const heading = mixed ? (theory ? 'Mješoviti kviz' : 'Mješovita vježba') : nameFor(scope);
+  const heading = mixed ? (theory ? ui.common.mixedQuiz : ui.common.mixedPractice) : nameFor(scope);
   const theoryOptions = theory ? theoryLengths(scope) : [];
   const count = mixed ? 7 : state.problemCount;
-  const meta = theory
-    ? 'Jedan točan odgovor po pitanju.'
-    : count + (count <= 4 ? ' zadatka' : ' zadataka') + ' · 15 min po zadatku';
+  const meta = theory ? ui.ready.theoryMeta : ui.ready.problemsMeta(count);
   const length = theory
-    ? '<label class="length-control">Broj pitanja<select data-theory-length>' +
+    ? '<label class="length-control">' +
+      ui.ready.questionCount +
+      '<select data-theory-length>' +
       theoryOptions
         .map(
           (size, index) =>
@@ -587,7 +604,9 @@ function ready() {
     : '';
   const problemLength =
     !theory && !mixed
-      ? '<label class="length-control">Broj zadataka<select id="problem-count">' +
+      ? '<label class="length-control">' +
+        ui.ready.problemCount +
+        '<select id="problem-count">' +
         practiceLengths
           .map(size => '<option value="' + size + '"' + (size === count ? ' selected' : '') + '>' + size + '</option>')
           .join('') +
@@ -598,21 +617,26 @@ function ready() {
         ? nameFor(session!.scope) + ' · ' + exams[session!.exam as 1 | 2].title
         : nameFor(session!.scope)) +
       ' · ' +
-      completedCount(session!, state.kind) +
-      '/' +
-      session!.plan.length +
-      ' odgovoreno'
+      ui.common.answeredOf(completedCount(session!, state.kind), session!.plan.length)
     : '';
 
   const startLabel =
-    active || session?.finished ? (theory ? 'Novi kviz' : 'Nova vježba') : theory ? 'Započni kviz' : 'Započni vježbu';
+    active || session?.finished
+      ? theory
+        ? ui.ready.newQuiz
+        : ui.ready.newPractice
+      : theory
+        ? ui.ready.startQuiz
+        : ui.ready.startPractice;
   return (
     '<header class="intro"><h1 tabindex="-1">' +
-    (theory ? 'Teorijski kviz' : 'Zadaci') +
+    (theory ? ui.ready.theoryTitle : ui.ready.problemsTitle) +
     '</h1></header>' +
     studyFilters() +
-    (active ? resumeCard('Sesija u tijeku', activeLabel) : '') +
-    '<section class="launch" aria-label="Pokreni sesiju"><div><h2>' +
+    (active ? resumeCard(ui.common.sessionInProgress, activeLabel) : '') +
+    '<section class="launch" aria-label="' +
+    ui.common.startSessionLabel +
+    '"><div><h2>' +
     heading +
     '</h2><p>' +
     meta +
@@ -626,12 +650,14 @@ function ready() {
     '<div class="study-crosslink"><a href="' +
     practiceHref(theory ? 'problems' : 'theory', scope, state.exam) +
     '">' +
-    (theory ? 'Zadaci za isto gradivo' : 'Vježbaj teorijska pitanja za isto gradivo') +
+    (theory ? ui.ready.problemsSameMaterial : ui.ready.theorySameMaterial) +
     '</a>' +
-    (theory ? '<a href="#banka-pitanja">Otvori banku pitanja</a>' : '') +
+    (theory ? '<a href="#banka-pitanja">' + ui.ready.openBank + '</a>' : '') +
     '</div>' +
     (!theory && !mixed
-      ? '<section class="results"><h2>Vježbaj po tipu zadatka</h2><ul class="practice-types">' +
+      ? '<section class="results"><h2>' +
+        ui.ready.practiceByType +
+        '</h2><ul class="practice-types">' +
         types
           .filter(type => type.lecture === scope)
           .map(
@@ -647,7 +673,7 @@ function ready() {
           .join('') +
         '</ul></section>'
       : '<details class="topics"><summary>' +
-        (theory ? 'Teme za provjeru' : 'Tipovi zadataka') +
+        (theory ? ui.ready.theoryTopics : ui.ready.problemTypes) +
         '</summary><ul>' +
         included
           .map(([id, title]) => {
@@ -668,20 +694,28 @@ function ready() {
 
 function bank() {
   return (
-    '<header class="intro"><h1 tabindex="-1">Banka pitanja</h1></header>' +
+    '<header class="intro"><h1 tabindex="-1">' +
+    ui.bank.title +
+    '</h1></header>' +
     studyFilters() +
-    '<div class="bank-tools"><label for="bank-search">Pretraži pitanja</label>' +
-    '<input id="bank-search" type="search" autocomplete="off" placeholder="Upiši pojam ili dio pitanja" value="' +
+    '<div class="bank-tools"><label for="bank-search">' +
+    ui.bank.search +
+    '</label>' +
+    '<input id="bank-search" type="search" autocomplete="off" placeholder="' +
+    ui.bank.placeholder +
+    '" value="' +
     escape(bankQuery) +
     '">' +
     '<div class="bank-controls"><p id="bank-count" aria-live="polite"></p>' +
-    '<button type="button" class="button text-button" data-action="toggle-bank-items">Otvori sva pitanja</button>' +
+    '<button type="button" class="button text-button" data-action="toggle-bank-items">' +
+    ui.bank.openAll +
+    '</button>' +
     '</div></div><div id="bank-results"></div>'
   );
 }
 
 function searchText(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('hr-HR').replaceAll('đ', 'd');
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(ui.locale).replaceAll('\u0111', 'd');
 }
 
 function showBankResults() {
@@ -733,16 +767,15 @@ function showBankResults() {
       );
     })
     .join('');
-  screen.querySelector('#bank-count')!.textContent = 'Prikazano ' + found + ' od ' + total + ' pitanja';
+  screen.querySelector('#bank-count')!.textContent = ui.bank.shown(found, total);
   (screen.querySelector('[data-action="toggle-bank-items"]') as HTMLElement).hidden = !found;
-  screen.querySelector('#bank-results')!.innerHTML =
-    results || '<p class="empty-state">Nema pitanja koja odgovaraju pretrazi.</p>';
+  screen.querySelector('#bank-results')!.innerHTML = results || '<p class="empty-state">' + ui.bank.noResults + '</p>';
   updateBankToggle();
 }
 
 function updateBankToggle() {
   const toggle = screen.querySelector('[data-action="toggle-bank-items"]');
-  const label = screen.querySelector('.bank-question:not([open])') ? 'Otvori sva pitanja' : 'Zatvori sva pitanja';
+  const label = screen.querySelector('.bank-question:not([open])') ? ui.bank.openAll : ui.bank.closeAll;
   if (toggle && toggle.textContent !== label) toggle.textContent = label;
 }
 
@@ -762,10 +795,14 @@ function proofSource(problem: ProofLike) {
 
 function proofSolution(problem: ProofLike) {
   return (
-    '<h3>Model dokaza</h3><ol class="steps proof-steps">' +
+    '<h3>' +
+    ui.proofs.model +
+    '</h3><ol class="steps proof-steps">' +
     problem.steps.map(step => '<li>' + step + '</li>').join('') +
     '</ol>' +
-    '<p class="proof-check"><strong>Česta pogreška.</strong> ' +
+    '<p class="proof-check"><strong>' +
+    ui.proofs.commonMistake +
+    '</strong> ' +
     escape(problem.mistake) +
     '</p>'
   );
@@ -775,10 +812,16 @@ function proofGuide() {
   const chosen = state.proofLecture;
   const filtered = proofs.filter(item => chosen === 'all' || item.lecture === chosen);
   return (
-    '<header class="intro"><h1 tabindex="-1">Dokazi</h1>' +
-    '<p>Vodič kroz dokaze iz P01–P12. Za svaki dokaz kreni od pretpostavki, obrazloži ključni korak i završi točnom tvrdnjom.</p></header>' +
-    '<div class="study-filters"><label>Predavanje<select id="proof-lecture">' +
-    [['all', 'Sva predavanja'], ...lectures]
+    '<header class="intro"><h1 tabindex="-1">' +
+    ui.proofs.title +
+    '</h1>' +
+    '<p>' +
+    ui.proofs.intro +
+    '</p></header>' +
+    '<div class="study-filters"><label>' +
+    ui.proofs.lecture +
+    '<select id="proof-lecture">' +
+    [['all', ui.common.allLectures], ...lectures]
       .map(
         ([id, title]) =>
           '<option value="' +
@@ -793,9 +836,8 @@ function proofGuide() {
       .join('') +
     '</select></label></div>' +
     '<p class="task-reference">' +
-    filtered.length +
-    (filtered.length === 1 ? ' dokaz' : ' dokaza') +
-    ' · Dopunski dokazi razrađuju tvrdnje povezane s gradivom.</p>' +
+    ui.proofs.count(filtered.length) +
+    '</p>' +
     lectures
       .filter(([lecture]) => chosen === 'all' || chosen === lecture)
       .map(
@@ -813,12 +855,14 @@ function proofGuide() {
                 escape(problem.title) +
                 '</span></summary><div class="review-body"><p class="task-reference">' +
                 escape(problem.method) +
-                (problem.supplement ? ' · Dopunski dokaz' : '') +
+                (problem.supplement ? ui.proofs.supplementary : '') +
                 '</p><p class="prompt proof-prompt">' +
                 problem.prompt +
                 '</p>' +
                 proofSolution(problem) +
-                '<h3>Što pokazati za bodove</h3><ul class="steps">' +
+                '<h3>' +
+                ui.proofs.whatToShow +
+                '</h3><ul class="steps">' +
                 problem.criteria.map(item => '<li>' + escape(item) + '</li>').join('') +
                 '</ul>' +
                 proofSource(problem) +
@@ -836,16 +880,20 @@ function reviewProof({ problem, attempt, points, marks }: ResultEntry, index: nu
   const max = problem.maxPoints;
   const weights = proofWeights(max);
   const verdict = skipped
-    ? 'Preskočeno · ' + score({ points: 0, max })
+    ? ui.common.skipped + ' · ' + score({ points: 0, max })
     : points === null
-      ? 'Čeka samoprocjenu · ' + number(max) + ' bod.'
-      : 'Samoprocjena · ' + score({ points, max });
+      ? ui.proofs.pending + ' · ' + number(max) + ui.common.pointsShort
+      : ui.proofs.selfAssessment + ' · ' + score({ points, max });
   const form =
     '<form class="proof-assessment" data-proof-assessment="' +
     index +
     '" data-result="' +
     escape(resultId) +
-    '"><fieldset class="choice-field"><legend>Samoprocjena dokaza</legend><p>Označi dijelove koje si obrazložio u svom dokazu.</p>' +
+    '"><fieldset class="choice-field"><legend>' +
+    ui.proofs.selfAssessmentTitle +
+    '</legend><p>' +
+    ui.proofs.selfAssessmentHint +
+    '</p>' +
     '<div class="choices">' +
     (problem.criteria ?? [])
       .map(
@@ -856,10 +904,13 @@ function reviewProof({ problem, attempt, points, marks }: ResultEntry, index: nu
           escape(criterion) +
           ' <small>' +
           number(weights[i]) +
-          ' bod.</small></span></label>'
+          ui.common.pointsShort +
+          '</small></span></label>'
       )
       .join('') +
-    '</div></fieldset><button type="submit" class="button secondary">Spremi samoprocjenu</button>' +
+    '</div></fieldset><button type="submit" class="button secondary">' +
+    ui.proofs.saveSelfAssessment +
+    '</button>' +
     '<p class="task-reference" data-assessment-note role="status"></p></form>';
   return (
     '<details class="answer-review" data-proof-review="' +
@@ -875,7 +926,13 @@ function reviewProof({ problem, attempt, points, marks }: ResultEntry, index: nu
     problem.prompt +
     '</p>' +
     // The proof text is user input and is always rendered as text.
-    (skipped ? '' : '<p class="proof-response"><strong>Tvoj dokaz</strong><br>' + escape(attempt.answers?.[0] ?? '') + '</p>') +
+    (skipped
+      ? ''
+      : '<p class="proof-response"><strong>' +
+        ui.proofs.yourProof +
+        '</strong><br>' +
+        escape(attempt.answers?.[0] ?? '') +
+        '</p>') +
     proofSolution(problem) +
     (skipped ? '' : form) +
     proofSource(problem) +
@@ -891,14 +948,14 @@ async function saveProofAssessment(form: HTMLFormElement) {
   const saved = await store.assessProof(form.dataset.result!, index, checks);
   button.disabled = false;
   if (!saved) {
-    form.querySelector('[data-assessment-note]')!.textContent = 'Samoprocjena nije spremljena. Pokušaj ponovno.';
+    form.querySelector('[data-assessment-note]')!.textContent = ui.proofs.notSaved;
     return;
   }
   render();
   const panel = screen.querySelector<HTMLDetailsElement>('[data-proof-review="' + index + '"]');
   if (panel) {
     panel.open = true;
-    panel.querySelector('[data-assessment-note]')!.textContent = 'Samoprocjena je spremljena.';
+    panel.querySelector('[data-assessment-note]')!.textContent = ui.proofs.saved;
     panel.querySelector('button')!.focus();
   }
 }
@@ -907,8 +964,8 @@ function clockDetails() {
   if (isTimed(state.kind)) {
     const seconds = remainingExamSeconds(session!.deadline!);
     return {
-      title: seconds <= 0 ? 'Prekoračeno vrijeme' : 'Preostalo vrijeme',
-      label: state.kind === 'final' ? 'Cijeli završni' : 'Cijeli kolokvij',
+      title: seconds <= 0 ? ui.clock.overtime : ui.clock.remaining,
+      label: state.kind === 'final' ? ui.clock.wholeFinal : ui.clock.wholeMock,
       display: formatExamTime(seconds),
       limit: (session!.deadline! - session!.startedAt!) / 1000,
       progress: Math.max(0, seconds),
@@ -918,8 +975,8 @@ function clockDetails() {
   const seconds = duration();
   const warning = seconds > TARGET_SECONDS;
   return {
-    title: 'Vrijeme zadatka',
-    label: warning ? 'Preko cilja ' + time(seconds - TARGET_SECONDS) : 'Cilj ' + time(TARGET_SECONDS),
+    title: ui.clock.problemTime,
+    label: warning ? ui.clock.overTarget(time(seconds - TARGET_SECONDS)) : ui.clock.target(time(TARGET_SECONDS)),
     display: time(seconds),
     limit: TARGET_SECONDS,
     progress: Math.min(seconds, TARGET_SECONDS),
@@ -971,35 +1028,33 @@ function updateClock() {
 
 function answerKey(field: Field) {
   if (field.type === 'number') return number(field.answer);
-  if (field.type === 'multi') return field.answer.join(', ') || 'Nijedna opcija';
+  if (field.type === 'multi') return field.answer.join(', ') || ui.common.noOption;
   if (field.type === 'single') return field.answer;
   return '';
 }
 
 function submittedAnswer(field: Field, answer: Draft['answers'][number] | undefined, skipped: boolean) {
-  if (skipped) return 'Preskočeno';
-  if (answer === undefined) return 'Odgovor nije spremljen';
-  if (answer === null || answer === '') return 'Bez odgovora';
+  if (skipped) return ui.common.skipped;
+  if (answer === undefined) return ui.common.answerNotSaved;
+  if (answer === null || answer === '') return ui.common.noAnswer;
   if (field.type === 'number') return escape(answer);
-  if (field.type === 'multi') return (answer as number[]).map(index => field.options[index]).join(', ') || 'Nijedna opcija';
-  if (field.type === 'single') return field.options[answer as number] ?? 'Odgovor nije spremljen';
+  if (field.type === 'multi') return (answer as number[]).map(index => field.options[index]).join(', ') || ui.common.noOption;
+  if (field.type === 'single') return field.options[answer as number] ?? ui.common.answerNotSaved;
   return escape(answer);
 }
 
-const statusLabels = { empty: 'Bez odgovora', partial: 'Djelomično ispunjeno', complete: 'Odgovoreno', skipped: 'Preskočeno' };
+const statusLabels = ui.attempt.statusLabels;
 
 function questionStatus(index: number) {
   return fieldsStatus(questionCards[index].fields as Field[], session!.drafts[index]);
 }
 
 function positionLabel(index: number, status: keyof typeof statusLabels) {
-  return (
-    'Stavka ' +
-    (index + 1) +
-    ', ' +
-    statusLabels[status].toLowerCase() +
-    (kindOf(state.kind, session!.plan[index]) === 'proof' ? ', pisani dokaz' : '') +
-    (session!.drafts[index].flagged ? ', označena za povratak' : '')
+  return ui.attempt.positionLabel(
+    index + 1,
+    statusLabels[status],
+    kindOf(state.kind, session!.plan[index]) === 'proof',
+    session!.drafts[index].flagged
   );
 }
 
@@ -1035,15 +1090,25 @@ function questionSheet() {
     '</p><h1 tabindex="-1">' +
     modeName(state.kind) +
     '</h1>' +
-    '<p>Prođi sve stavke i mijenjaj odgovore do predaje. Odgovori se spremaju tijekom rada.</p>' +
-    '<div class="session-toolbar"><button type="button" class="button text-button return-link" data-action="catalog">Povratak na odabir</button>' +
-    '<button type="button" class="button text-button danger-text" data-action="delete-session">Obriši sesiju</button></div></header>' +
-    '<div class="attempt-toolbar"><details class="exam-map"><summary>Pregled stavki <span id="attempt-progress">' +
+    '<p>' +
+    ui.attempt.intro +
+    '</p>' +
+    '<div class="session-toolbar"><button type="button" class="button text-button return-link" data-action="catalog">' +
+    ui.attempt.backToChoice +
+    '</button>' +
+    '<button type="button" class="button text-button danger-text" data-action="delete-session">' +
+    ui.common.deleteSession +
+    '</button></div></header>' +
+    '<div class="attempt-toolbar"><details class="exam-map"><summary>' +
+    ui.attempt.overview +
+    ' <span id="attempt-progress">' +
     answered +
     '/' +
     length +
     '</span></summary>' +
-    '<nav class="exam-positions" aria-label="Stavke sesije">' +
+    '<nav class="exam-positions" aria-label="' +
+    ui.attempt.positionsLabel +
+    '">' +
     nav +
     '</nav></details>' +
     (state.kind === 'theory' ? '' : timer()) +
@@ -1052,7 +1117,9 @@ function questionSheet() {
     '<div class="question-stack">' +
     questionCards.map(questionCard).join('') +
     '</div>' +
-    '<p class="task-reference attempt-note">Rješenja i bodove vidjet ćeš nakon predaje cijele sesije.</p>'
+    '<p class="task-reference attempt-note">' +
+    ui.attempt.solutionsNote +
+    '</p>'
   );
 }
 
@@ -1061,7 +1128,7 @@ function questionCard(problem: ShownQuestion, index: number) {
   const kind = kindOf(state.kind, round.plan[index]);
   const draft = round.drafts[index];
   const theory = kind === 'theory';
-  const category = theory ? 'Teorijsko pitanje' : kind === 'proof' ? 'Pisani dokaz *' : 'Zadatak';
+  const category = theory ? ui.attempt.theoryQuestion : kind === 'proof' ? ui.attempt.writtenProof : ui.attempt.problem;
   const reference =
     theory || state.kind === 'final'
       ? ''
@@ -1077,10 +1144,7 @@ function questionCard(problem: ShownQuestion, index: number) {
     '" aria-labelledby="question-title-' +
     index +
     '"><header class="question-header"><div><p class="eyebrow">' +
-    (theory ? 'Stavka ' : category + ' ') +
-    (index + 1) +
-    ' od ' +
-    round.plan.length +
+    ui.attempt.itemOf(theory ? ui.attempt.item : category, index + 1, round.plan.length) +
     '</p>' +
     '<h2 id="question-title-' +
     index +
@@ -1097,7 +1161,7 @@ function questionCard(problem: ShownQuestion, index: number) {
     ' · ' +
     lectureTitle[problem.lecture] +
     reference +
-    (isTimed(state.kind) ? ' · ' + number(problem.maxPoints ?? 2) + ' bod.' : '') +
+    (isTimed(state.kind) ? ' · ' + number(problem.maxPoints ?? 2) + ui.common.pointsShort : '') +
     '</p>' +
     '<p class="prompt">' +
     (theory ? escape(problem.prompt) : problem.prompt) +
@@ -1108,11 +1172,13 @@ function questionCard(problem: ShownQuestion, index: number) {
     '</div><p class="validation" role="status"></p><div class="actions">' +
     '<button type="button" class="button text-button flag-toggle" data-action="flag" aria-pressed="' +
     draft.flagged +
-    '">Označi za povratak</button>' +
+    '">' +
+    ui.attempt.flag +
+    '</button>' +
     (isTimed(state.kind)
       ? ''
       : '<button type="button" class="button text-button skip-action" data-action="skip">' +
-        (draft.skipped ? 'Uključi stavku' : 'Preskoči stavku') +
+        (draft.skipped ? ui.attempt.include : ui.attempt.skip) +
         '</button>') +
     '</div></form></section>'
   );
@@ -1188,8 +1254,8 @@ function theorySolution(
         const correct = option === field.answer;
         const picked = index === selected;
         const status =
-          (correct ? '<span class="pill good">Točan odgovor</span>' : '') +
-          (picked ? '<span class="pill ' + (correct ? 'picked' : 'neutral') + '">Tvoj odgovor</span>' : '');
+          (correct ? '<span class="pill good">' + ui.review.correctAnswerPill + '</span>' : '') +
+          (picked ? '<span class="pill ' + (correct ? 'picked' : 'neutral') + '">' + ui.review.yourAnswerPill + '</span>' : '');
         return (
           '<li' +
           (correct ? ' class="solution-correct"' : '') +
@@ -1203,9 +1269,11 @@ function theorySolution(
       .join('') +
     '</ol>' +
     (attempt && !attempt.skipped && selected == null
-      ? '<p class="task-reference">Odabir iz ranije sesije nije spremljen.</p>'
+      ? '<p class="task-reference">' + ui.review.earlierChoiceMissing + '</p>'
       : '') +
-    '<h3>Zašto je odgovor točan?</h3><p class="explanation">' +
+    '<h3>' +
+    ui.review.whyCorrect +
+    '</h3><p class="explanation">' +
     escape(problem.steps[0]) +
     '</p>' +
     '<p class="task-reference">' +
@@ -1221,7 +1289,13 @@ function theorySolution(
 function reviewAnswer({ problem, attempt, points, marks }: ResultEntry, index: number, theory: boolean) {
   const max = problem.maxPoints ?? 2;
   const correct = points === max;
-  const verdict = attempt.skipped ? 'Preskočeno' : correct ? 'Točno' : (points ?? 0) > 0 ? 'Djelomično točno' : 'Netočno';
+  const verdict = attempt.skipped
+    ? ui.common.skipped
+    : correct
+      ? ui.common.correct
+      : (points ?? 0) > 0
+        ? ui.common.partiallyCorrect
+        : ui.common.wrong;
   const title = theory ? escape(problem.prompt) : problem.title;
   const start =
     '<details class="answer-review"><summary><span class="review-question"><span class="mode-code">' +
@@ -1248,21 +1322,27 @@ function reviewAnswer({ problem, attempt, points, marks }: ResultEntry, index: n
         (field, i) =>
           '<div><dt>' +
           field.label +
-          '</dt><dd>Tvoj odgovor <strong>' +
+          '</dt><dd>' +
+          ui.common.yourAnswer +
+          ' <strong>' +
           submittedAnswer(field, attempt.answers?.[i], attempt.skipped) +
-          '</strong></dd><dd>Točan odgovor <strong>' +
+          '</strong></dd><dd>' +
+          ui.common.correctAnswer +
+          ' <strong>' +
           answerKey(field) +
           '</strong></dd>' +
           (!attempt.skipped && problem.fields.length > 1
             ? '<dd class="field-mark">' +
-              (marks?.[i] === 1 ? 'Točno' : Number(marks?.[i]) > 0 ? 'Djelomično točno' : 'Netočno') +
+              (marks?.[i] === 1 ? ui.common.correct : Number(marks?.[i]) > 0 ? ui.common.partiallyCorrect : ui.common.wrong) +
               '</dd>'
             : '') +
           '</div>'
       )
       .join('') +
     '</dl>' +
-    '<h3>Rješenje korak po korak</h3><ol class="steps">' +
+    '<h3>' +
+    ui.common.stepByStep +
+    '</h3><ol class="steps">' +
     problem.steps.map(step => '<li>' + step + '</li>').join('') +
     '</ol>' +
     '<p class="task-reference">' +
@@ -1275,20 +1355,14 @@ function reviewAnswer({ problem, attempt, points, marks }: ResultEntry, index: n
   );
 }
 
-const modeNames: Record<SessionKind, string> = {
-  theory: 'Teorija',
-  problems: 'Zadaci',
-  mock: 'Probni kolokvij',
-  final: 'Probni završni',
-  retry: 'Ponovi greške'
-};
-const modeName = (kind: string) => (kind === 'proof' ? 'Dokazi' : modeNames[kind as SessionKind]);
+const modeNames: Record<SessionKind, string> = ui.modeNames;
+const modeName = (kind: string) => (kind === 'proof' ? ui.proofsMode : modeNames[kind as SessionKind]);
 const percent = ({ points, max, pending }: { points: number; max: number; pending?: number | undefined }) =>
-  max && !pending ? number((100 * points) / max) + ' %' : '—';
+  max && !pending ? ui.common.percentOf(number((100 * points) / max)) : '—';
 const score = ({ points, max }: { points: number; max: number }) => (max ? number(points) + ' / ' + number(max) : '—');
 const resultDuration = (result: SessionResult) => result.elapsedSeconds ?? resultTotals(result.entries).seconds;
 const sessionStatus = (result: SessionResult) =>
-  result.timedOut ? 'Vrijeme je isteklo' : result.entries.length < result.planned ? 'Završena ranije' : 'Završena sesija';
+  result.timedOut ? ui.summary.timedOut : result.entries.length < result.planned ? ui.summary.endedEarly : ui.summary.finished;
 
 function metrics(items: Array<[string, string | number]>) {
   return (
@@ -1329,7 +1403,7 @@ function summary(result: SessionResult, historical = false) {
             )
     }))
     .sort((a, b) => b.priority - a.priority);
-  const flags = ['Točno', 'Vježbaj tempo', 'Ponovi', 'Za samoprocjenu'];
+  const flags = ui.summary.flags;
   const scoreKinds = kind === 'final' ? ['problems', 'theory', 'proof'] : ['problems', 'theory'];
   const scoresByKind =
     mixed && entries.length
@@ -1337,18 +1411,24 @@ function summary(result: SessionResult, historical = false) {
         scoreKinds
           .map(mode => {
             const subtotal = resultTotals(entries.filter(item => item.kind === mode));
-            const pending = subtotal.pending ? ' · ' + subtotal.pending + ' za samoprocjenu' : '';
+            const pending = subtotal.pending ? ' · ' + ui.summary.pendingCount(subtotal.pending) : '';
             return '<li>' + modeName(mode) + ' <strong>' + score(subtotal) + '</strong>' + pending + '</li>';
           })
           .join('') +
         '</ul>'
       : '';
-  const groupTitle = mixed ? 'Rezultat po temi' : kind === 'theory' ? 'Rezultat po predavanju' : 'Rezultat po tipu zadatka';
+  const groupTitle = mixed ? ui.summary.groupByTopic : kind === 'theory' ? ui.summary.groupByLecture : ui.summary.groupByType;
   const countLabel = isTimed(kind)
-    ? 'S odgovorom'
-    : ({ retry: 'Obrađene stavke', theory: 'Obrađena pitanja', problems: 'Obrađeni zadaci' } as Record<string, string>)[kind];
+    ? ui.summary.withAnswer
+    : (
+        {
+          retry: ui.summary.processedItems,
+          theory: ui.summary.processedQuestions,
+          problems: ui.summary.processedProblems
+        } as Record<string, string>
+      )[kind];
   const pendingNote = total.pending
-    ? '<p class="task-reference">Za samoprocjenu dokaza preostaje ' + number(total.pendingMax!) + ' bod.</p>'
+    ? '<p class="task-reference">' + ui.summary.pendingProofPoints(number(total.pendingMax!)) + '</p>'
     : '';
   const reaction = historical ? '' : resultReaction(result.id, total);
 
@@ -1357,15 +1437,17 @@ function summary(result: SessionResult, historical = false) {
     modeName(kind) +
     ' · ' +
     headingFor(exam) +
-    '</p><h1 tabindex="-1">Sažetak sesije</h1><p>' +
+    '</p><h1 tabindex="-1">' +
+    ui.summary.title +
+    '</h1><p>' +
     (mixed ? '' : nameFor(scope) + ' · ') +
     sessionStatus(result) +
     '</p></header>' +
     metrics([
-      [total.pending ? 'Bodovi do sada' : 'Bodovi', score(total)],
+      [total.pending ? ui.summary.pointsSoFar : ui.summary.points, score(total)],
       [countLabel, (isTimed(kind) ? total.count - total.skipped : total.count) + '/' + planned],
-      ['Uspješnost', percent(total)],
-      ['Ukupno vrijeme', time(resultDuration(result))]
+      [ui.summary.successRate, percent(total)],
+      [ui.summary.totalTime, time(resultDuration(result))]
     ]) +
     scoresByKind +
     pendingNote +
@@ -1387,7 +1469,11 @@ function summary(result: SessionResult, historical = false) {
             ];
             const next =
               itemKind === 'proof'
-                ? '<button type="button" class="button text-button" data-proof-lecture="' + lecture + '">Vodič za dokaze</button>'
+                ? '<button type="button" class="button text-button" data-proof-lecture="' +
+                  lecture +
+                  '">' +
+                  ui.summary.proofGuide +
+                  '</button>'
                 : '<button type="button" class="button text-button" data-repeat="' +
                   id +
                   '" data-exam="' +
@@ -1395,7 +1481,7 @@ function summary(result: SessionResult, historical = false) {
                   '" data-kind="' +
                   itemKind +
                   '">' +
-                  (theory ? 'Vježbaj predavanje' : 'Vježbaj ovaj tip') +
+                  (theory ? ui.summary.practiceLecture : ui.summary.practiceType) +
                   '</button>';
             return (
               '<li><div><p class="result-name"><span class="mode-code">' +
@@ -1403,10 +1489,10 @@ function summary(result: SessionResult, historical = false) {
               '</span><strong>' +
               (theory ? lectureTitle[lecture] : title) +
               '</strong></p><p>' +
-              (groupTotal.max ? score(groupTotal) + ' bod. · ' : '') +
+              (groupTotal.max ? score(groupTotal) + ui.common.pointsShort + ' · ' : '') +
               time(groupTotal.seconds) +
               '</p>' +
-              (theory && missed.length ? '<p>Za ponavljanje · ' + missed.map(escape).join(', ') + '</p>' : '') +
+              (theory && missed.length ? '<p>' + ui.summary.toRepeat + ' · ' + missed.map(escape).join(', ') + '</p>' : '') +
               '</div>' +
               '<div class="result-action"><span class="pill ' +
               (priority ? 'neutral' : 'good') +
@@ -1419,9 +1505,11 @@ function summary(result: SessionResult, historical = false) {
           })
           .join('') +
         '</ul></section>'
-      : '<p class="empty-state">Nema obrađenih stavki za spremanje u povijest.</p>') +
+      : '<p class="empty-state">' + ui.summary.noProcessedItems + '</p>') +
     (entries.length
-      ? '<section class="results"><h2>Pregled odgovora i rješenja</h2><div class="answer-reviews">' +
+      ? '<section class="results"><h2>' +
+        ui.summary.reviewTitle +
+        '</h2><div class="answer-reviews">' +
         entries
           .map((entry, index) =>
             entry.kind === 'proof' ? reviewProof(entry, index, result.id) : reviewAnswer(entry, index, entry.kind === 'theory')
@@ -1430,16 +1518,18 @@ function summary(result: SessionResult, historical = false) {
         '</div></section>'
       : '') +
     '<div class="summary-actions">' +
-    (historical ? '' : '<button type="button" class="button primary" data-action="catalog">Odaberi novu vježbu</button>') +
+    (historical
+      ? ''
+      : '<button type="button" class="button primary" data-action="catalog">' + ui.common.chooseNewPractice + '</button>') +
     '<button type="button" class="button ' +
     (historical ? 'primary' : 'secondary') +
     '" data-action="stats">' +
-    (historical ? 'Povratak na statistiku' : 'Statistika') +
+    (historical ? ui.summary.backToStatistics : ui.common.statistics) +
     '</button></div>'
   );
 }
 
-const resultDate = new Intl.DateTimeFormat('hr-HR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zagreb' });
+const resultDate = new Intl.DateTimeFormat(ui.locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zagreb' });
 
 function breakdown(
   title: string,
@@ -1452,9 +1542,7 @@ function breakdown(
     '</h2><div class="table-scroll" role="region" aria-label="' +
     title +
     '" tabindex="0"><table class="data-table stats-table"><thead><tr>' +
-    ['Gradivo', 'Obrađeno', 'Bodovi', 'Uspješnost', 'Prosj. vrijeme']
-      .map(label => '<th scope="col">' + label + '</th>')
-      .join('') +
+    ui.stats.headers.map(label => '<th scope="col">' + label + '</th>').join('') +
     '</tr></thead><tbody>' +
     rows
       .map(row => {
@@ -1466,7 +1554,7 @@ function breakdown(
           total.count +
           '</td><td>' +
           score(total) +
-          (total.pending ? '<span class="topic-mode">' + total.pending + ' za samoprocjenu</span>' : '') +
+          (total.pending ? '<span class="topic-mode">' + ui.summary.pendingCount(total.pending) + '</span>' : '') +
           '</td><td>' +
           percent(total) +
           '</td><td>' +
@@ -1492,33 +1580,42 @@ function statistics() {
       )
       .join('');
   const filters =
-    '<div class="study-filters stats-filters" role="group" aria-label="Filtri statistike">' +
-    '<label>Gradivo<select id="stats-exam">' +
+    '<div class="study-filters stats-filters" role="group" aria-label="' +
+    ui.stats.filtersLabel +
+    '">' +
+    '<label>' +
+    ui.common.material +
+    '<select id="stats-exam">' +
     options(
-      [['all', 'Sva gradiva'], ...Object.entries(exams).map(([id, exam]): [string, string] => [id, exam.title])],
+      [['all', ui.stats.allMaterial], ...Object.entries(exams).map(([id, exam]): [string, string] => [id, exam.title])],
       state.statsExam
     ) +
-    '</select></label><label>Vrsta sesije<select id="stats-kind">' +
-    options([['all', 'Sve sesije'], ...(Object.entries(modeNames) as Array<[string, string]>)], state.statsKind) +
+    '</select></label><label>' +
+    ui.stats.sessionKind +
+    '<select id="stats-kind">' +
+    options([['all', ui.stats.allSessions], ...(Object.entries(modeNames) as Array<[string, string]>)], state.statsKind) +
     '</select></label></div>';
   const retry =
-    '<section class="launch retry-card" aria-label="Vježba prema rezultatima">' +
-    '<p>Nova vježba iz tema u kojima si zapinjao.</p>' +
-    '<button class="button secondary" type="button" data-action="retry">Ponovi greške</button></section>';
+    '<section class="launch retry-card" aria-label="' +
+    ui.stats.retryLabel +
+    '">' +
+    '<p>' +
+    ui.stats.retryText +
+    '</p>' +
+    '<button class="button secondary" type="button" data-action="retry">' +
+    ui.modeNames.retry +
+    '</button></section>';
   const intro =
-    '<header class="intro"><h1 tabindex="-1">Statistika</h1>' +
-    '<p>Rezultati se spremaju u ovom pregledniku. U statistiku ulaze predane i preskočene stavke.</p></header>' +
+    '<header class="intro"><h1 tabindex="-1">' +
+    ui.common.statistics +
+    '</h1>' +
+    '<p>' +
+    ui.stats.intro +
+    '</p></header>' +
     retry +
     filters;
   if (!history.length) {
-    return (
-      intro +
-      '<p class="empty-state">' +
-      (all.length
-        ? 'Nema spremljenih sesija za odabrane filtre.'
-        : 'Ovdje će se prikazati rezultati nakon prve završene vježbe ili kviza.') +
-      '</p>'
-    );
+    return intro + '<p class="empty-state">' + (all.length ? ui.stats.noMatchingSessions : ui.stats.noSessions) + '</p>';
   }
 
   const entries = history.flatMap(({ kind, entries: items }) =>
@@ -1535,31 +1632,39 @@ function statistics() {
       b.total.count - a.total.count
   );
   const modeLabel = (kind: string) =>
-    (({ theory: 'Teorijski kviz', problems: 'Vježba zadataka' }) as Record<string, string>)[kind] ?? modeName(kind);
+    (({ theory: ui.stats.theoryQuiz, problems: ui.stats.problemPractice }) as Record<string, string>)[kind] ?? modeName(kind);
 
   return (
     intro +
     metrics([
-      ['Spremljene sesije', history.length],
-      ['Obrađene stavke', total.count],
-      [total.pending ? 'Ocijenjeni bodovi' : 'Bodovi', score(total)],
-      ['Uspješnost', percent(total)],
-      ['Ukupno vrijeme', time(history.reduce((sum, result) => sum + resultDuration(result), 0))],
-      ['Prosj. po stavci', time(Math.round(total.seconds / total.count))]
+      [ui.stats.savedSessions, history.length],
+      [ui.stats.processedItems, total.count],
+      [total.pending ? ui.stats.gradedPoints : ui.summary.points, score(total)],
+      [ui.summary.successRate, percent(total)],
+      [ui.summary.totalTime, time(history.reduce((sum, result) => sum + resultDuration(result), 0))],
+      [ui.stats.averagePerItem, time(Math.round(total.seconds / total.count))]
     ]) +
-    '<ul class="outcomes"><li>Točno <strong>' +
+    '<ul class="outcomes"><li>' +
+    ui.common.correct +
+    ' <strong>' +
     total.correct +
-    '</strong></li><li>Djelomično točno <strong>' +
+    '</strong></li><li>' +
+    ui.common.partiallyCorrect +
+    ' <strong>' +
     total.partial +
-    '</strong></li><li>Netočno <strong>' +
+    '</strong></li><li>' +
+    ui.common.wrong +
+    ' <strong>' +
     total.wrong +
-    '</strong></li><li>Preskočeno <strong>' +
+    '</strong></li><li>' +
+    ui.common.skipped +
+    ' <strong>' +
     total.skipped +
     '</strong></li>' +
-    (total.pending ? '<li>Čeka samoprocjenu <strong>' + total.pending + '</strong></li>' : '') +
+    (total.pending ? '<li>' + ui.stats.pendingAssessment + ' <strong>' + total.pending + '</strong></li>' : '') +
     '</ul>' +
-    breakdown('Po predavanju', byLecture, ({ id }) => '<span class="mode-code">' + id + '</span> ' + lectureTitle[id]) +
-    breakdown('Po tipu zadatka i teorijskoj temi', byTopic, ({ entries: group }) => {
+    breakdown(ui.stats.byLecture, byLecture, ({ id }) => '<span class="mode-code">' + id + '</span> ' + lectureTitle[id]) +
+    breakdown(ui.stats.byTopic, byTopic, ({ entries: group }) => {
       const { kind, problem } = group[0];
       return (
         '<span class="mode-code">' +
@@ -1571,7 +1676,9 @@ function statistics() {
         '</span>'
       );
     }) +
-    '<section class="results"><h2>Povijest sesija</h2><ul class="result-list">' +
+    '<section class="results"><h2>' +
+    ui.stats.history +
+    '</h2><ul class="result-list">' +
     history
       .map(result => {
         const totals = resultTotals(result.entries);
@@ -1582,26 +1689,31 @@ function statistics() {
           title +
           '</strong></p>' +
           '<p>' +
-          (result.finishedAt ? resultDate.format(result.finishedAt) : 'Ranija sesija') +
+          (result.finishedAt ? resultDate.format(result.finishedAt) : ui.stats.earlierSession) +
           ' · ' +
           exams[result.exam as 1 | 2 | 3].title +
           '</p><p>' +
           score(totals) +
-          ' bod. · ' +
+          ui.common.pointsShort +
+          ' · ' +
           (isTimed(result.kind)
-            ? totals.count - totals.skipped + '/' + result.planned + ' s odgovorom'
-            : totals.count + '/' + result.planned + ' obrađeno') +
+            ? ui.stats.withAnswerCount(totals.count - totals.skipped, result.planned)
+            : ui.stats.processedCount(totals.count, result.planned)) +
           ' · ' +
           time(resultDuration(result)) +
-          (totals.pending ? ' · Samoprocjena u tijeku' : '') +
+          (totals.pending ? ui.stats.selfAssessmentInProgress : '') +
           (result.timedOut || totals.count < result.planned ? ' · ' + sessionStatus(result) : '') +
           '</p></div><div class="result-action">' +
           '<button type="button" class="button secondary" data-review="' +
           escape(result.id) +
-          '">Otvori sažetak</button>' +
+          '">' +
+          ui.stats.openSummary +
+          '</button>' +
           '<button type="button" class="button text-button danger-text" data-delete-result="' +
           escape(result.id) +
-          '">Obriši rezultat</button></div></li>'
+          '">' +
+          ui.common.deleteResult +
+          '</button></div></li>'
         );
       })
       .join('') +
@@ -1697,7 +1809,7 @@ function bindEvents() {
         button.setAttribute('aria-pressed', String(draft.flagged));
       } else {
         draft.skipped = !draft.skipped;
-        button.textContent = draft.skipped ? 'Uključi stavku' : 'Preskoči stavku';
+        button.textContent = draft.skipped ? ui.attempt.include : ui.attempt.skip;
         const card = button.closest('[data-question]')!;
         if (draft.skipped) {
           card.querySelector('.validation')!.textContent = '';
@@ -1774,7 +1886,7 @@ function bindEvents() {
 
     readAnswer(target, card, draft);
     const skip = card.querySelector('[data-action="skip"]');
-    if (skip) skip.textContent = 'Preskoči stavku';
+    if (skip) skip.textContent = ui.attempt.skip;
     card.querySelector('.validation')!.textContent = '';
     target.removeAttribute('aria-invalid');
     updateItemStatus(question);

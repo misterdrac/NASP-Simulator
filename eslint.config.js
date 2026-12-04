@@ -14,6 +14,8 @@ export default defineConfig(
 
       // Verbatim v21 reference modules, verified against the manifest instead of linted.
       'packages/study-core/src/v21/*.mjs',
+      // Their English and German copies, checked against v21 by scripts/check-translation.mjs.
+      'packages/study-core/src/i18n/*/*.mjs',
       '**/*.d.mts'
     ]
   },

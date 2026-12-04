@@ -1,8 +1,8 @@
 {
   "name": "nasp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "NASP v1.0.1 — statični simulator za Napredne algoritme i strukture podataka (podaci ostaju u pregledniku)",
+  "description": "NASP v1.0.2 — statični simulator za Napredne algoritme i strukture podataka (podaci ostaju u pregledniku)",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -27,7 +27,7 @@
   },
   "scripts": {
     "dev": "vite --config apps/web/vite.config.ts",
-    "build": "vite build --config apps/web/vite.config.ts && node scripts/check-bundle.mjs",
+    "build": "node scripts/build-site.mjs && node scripts/check-bundle.mjs",
     "preview": "node scripts/stage-pages.mjs && node scripts/serve-reference.mjs build/pages-preview 8090",
     "typecheck": "tsc -p packages/study-core && tsc -p apps/web && tsc -p tsconfig.tests.json",
     "lint": "eslint . && prettier --check .",

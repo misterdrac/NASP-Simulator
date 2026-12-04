@@ -11,7 +11,8 @@ Site address after the first deployment: **<https://misterdrac.github.io/NASP-Si
   "Initial commit". The MIT `LICENSE` from GitHub is kept; the generated `README.md` is replaced by the project README.
 - `.github/workflows/pages.yml` runs on every push to `main`: `npm ci`, lint, type-check, unit tests, then
   `npm run build` (which also fails if server code, credentials or the removed name appear in the site). It uploads
-  `build/site` and deploys it to Pages.
+  `build/site` and deploys it to Pages. `build/site` holds three builds: Croatian at the root, English in `en/` and
+  German in `de/` (<https://misterdrac.github.io/NASP-Simulator/en/>, <https://misterdrac.github.io/NASP-Simulator/de/>).
 
 ## One-time steps
 
@@ -34,7 +35,7 @@ Run these in PowerShell from the project folder.
    npm test
    npm run test:e2e      # optional locally; needs `npx playwright install chromium` once
    git add -A
-   git commit -m "<TICKET-KEY>: NASP v1.0.1 static site for GitHub Pages"
+   git commit -m "v1.0.2"
    ```
 
 3. **Push:**
@@ -64,10 +65,11 @@ Commit and push to `main`; the workflow tests, builds and redeploys automaticall
 |---|---|
 | `deploy` job: "Pages site not found" / `configure-pages` error | Pages is not enabled with source "GitHub Actions" (step 1). Enable it, then **Re-run all jobs**. |
 | `build` job fails at lint, type-check or tests | Run the same command locally (`npm run lint`, `npm run typecheck`, `npm test`), fix, push again. |
-| `build` job fails at the bundle check | The message names the file and the forbidden text (for example the removed name); remove it and push again. |
+| `build` job fails at the bundle check | The message names the file and the forbidden text (for example the removed name, or Croatian text in the en/de build); remove it and push again. |
+| `build` job fails at the translation unit test | Run `node scripts/check-translation.mjs en` (or `de`); it lists each module whose structure, answers or option order no longer match v21. |
 | `git push` rejected: "object format mismatch" | The local repository is not SHA-256. Check with `git rev-parse --show-object-format`; it must print `sha256`. |
 | Checkout or deploy action errors mentioning SHA-256 | SHA-256 repositories are newer on GitHub; this setup has not run on GitHub yet. Report the log; the fallback is a new SHA-1 repository (create it without a README, then push). |
 
-The workflow uses `actions/checkout@v4`, `actions/setup-node@v4`, `actions/configure-pages@v5`,
+The workflow checks out with plain `git` (SHA-256 repository) and uses `actions/setup-node@v4`, `actions/configure-pages@v5`,
 `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4`. If GitHub flags any of them as outdated, raise the
 major version in `.github/workflows/pages.yml`.

@@ -7,10 +7,11 @@ import { escape, readAnswer, renderField } from '@nasp/study-core/v21/answer-fie
 import { blankAnswer, fieldsStatus } from '@nasp/study-core/v21/exam.mjs';
 import type { Draft, Field } from '@nasp/study-core';
 import type { AdventStore, AdventTaskView } from '../app/types.ts';
+import { ui } from '@lang/ui.ts';
 
 const adventDays = 24;
 const doorOpeningTime = 500;
-const dateInZagreb = new Intl.DateTimeFormat('hr-HR', { timeZone: 'Europe/Zagreb', month: 'numeric', day: 'numeric' });
+const dateInZagreb = new Intl.DateTimeFormat(ui.locale, { timeZone: 'Europe/Zagreb', month: 'numeric', day: 'numeric' });
 const snowflakes = Array.from({ length: 32 }, (_, index) => {
   const duration = 8 + ((index * 7) % 12);
   const offset = ((index * 1.7) % duration).toFixed(2);
@@ -31,7 +32,7 @@ export function decemberDay(): number {
 }
 
 function windowLabel(day: number, today: boolean, solved: boolean) {
-  return day + '. prosinca' + (today ? ', danas' : '') + (solved ? ', riješeno' : '');
+  return ui.advent.windowLabel(day, today, solved);
 }
 
 function windowMarkup(day: number, today: boolean) {
@@ -49,20 +50,20 @@ export function adventHouseMarkup(): string {
     <div class="advent-snowfall" aria-hidden="true">${snowflakes}</div>
     <header class="advent-header">
       <div>
-        <h1 tabindex="-1">NASP Adventska kućica</h1>
-        <p>Otvori prozor i riješi zadatak iza vrata.</p>
+        <h1 tabindex="-1">${ui.advent.title}</h1>
+        <p>${ui.advent.intro}</p>
       </div>
       <div class="advent-progress">
-        <p><strong data-advent-count>0 / ${adventDays}</strong> riješeno</p>
-        <progress value="0" max="${adventDays}" aria-label="Riješeni adventski zadaci"></progress>
-        ${today ? `<span class="advent-today">Danas je ${today}. prosinca</span>` : ''}
+        <p><strong data-advent-count>0 / ${adventDays}</strong> ${ui.advent.solved}</p>
+        <progress value="0" max="${adventDays}" aria-label="${ui.advent.progressLabel}"></progress>
+        ${today ? `<span class="advent-today">${ui.advent.today(today)}</span>` : ''}
       </div>
     </header>
     <div class="advent-stage">
       <div class="advent-house">
         <div class="advent-roof" aria-hidden="true"></div>
         <div class="advent-wall">
-          <div class="advent-facade" role="group" aria-label="Adventski kalendar">
+          <div class="advent-facade" role="group" aria-label="${ui.advent.calendarLabel}">
             ${Array.from({ length: adventDays }, (_, index) => windowMarkup(index + 1, index + 1 === today)).join('')}
             <div class="advent-door" aria-hidden="true">
               <span class="advent-door-leaf"><i class="advent-wreath"></i></span>
@@ -71,7 +72,7 @@ export function adventHouseMarkup(): string {
           </div>
         </div>
       </div>
-      <div class="advent-yard" role="img" aria-label="Lik zamahuje bičem kraj snjegovića koji rješava zadatke na računalu. Drugi lik mete snijeg.">
+      <div class="advent-yard" role="img" aria-label="${ui.advent.yardLabel}">
         <div class="advent-sketch advent-sketch-study">
           <img class="advent-lik advent-lik-whip" src="./advent-lik-bic.webp" alt="" width="384" height="384" decoding="async">
           <img class="advent-snowman" src="./advent-snjegovic.webp" alt="" width="448" height="299" decoding="async">
@@ -92,7 +93,7 @@ export function adventHouseMarkup(): string {
 
 function solutionMarkup(steps: string[] | null) {
   return `<details class="advent-help advent-solution"${steps ? '' : ' hidden'}>
-        <summary>Rješenje korak po korak</summary>
+        <summary>${ui.common.stepByStep}</summary>
         <ol class="steps">${(steps ?? []).map(step => `<li>${step}</li>`).join('')}</ol>
       </details>`;
 }
@@ -100,10 +101,10 @@ function solutionMarkup(steps: string[] | null) {
 function taskMarkup(day: number, problem: AdventTaskView, draft: AdventDraft, solved: boolean) {
   return `<header class="advent-task-header">
       <div>
-        <p>${day}. prosinca <span aria-hidden="true">·</span> ${problem.lecture}</p>
+        <p>${ui.advent.dateLabel(day)} <span aria-hidden="true">·</span> ${problem.lecture}</p>
         <h2 tabindex="-1" id="advent-task-title">${escape(problem.title)}</h2>
       </div>
-      <button type="button" class="advent-close" data-advent-close aria-label="Zatvori zadatak">×</button>
+      <button type="button" class="advent-close" data-advent-close aria-label="${ui.advent.closeTask}">×</button>
     </header>
     <form class="advent-task-body">
       <p class="prompt">${problem.prompt}</p>
@@ -111,11 +112,11 @@ function taskMarkup(day: number, problem: AdventTaskView, draft: AdventDraft, so
       <div class="answer-fields">
         ${problem.fields.map((field, index) => renderField(field as Field, index, draft, 'advent', 'problems')).join('')}
       </div>
-      <p class="advent-feedback" role="status"${solved ? ' data-correct' : ''}>${solved ? 'Ovaj je prozor riješen.' : ''}</p>
+      <p class="advent-feedback" role="status"${solved ? ' data-correct' : ''}>${solved ? ui.advent.windowSolved : ''}</p>
       <div class="advent-task-actions">
-        <button type="submit" class="button primary">Provjeri odgovor</button>
+        <button type="submit" class="button primary">${ui.advent.check}</button>
         <details class="advent-help">
-          <summary>Hint</summary>
+          <summary>${ui.advent.hint}</summary>
           <ul class="steps">${problem.hints.map(hint => `<li>${hint}</li>`).join('')}</ul>
         </details>
       </div>
@@ -212,7 +213,7 @@ export async function mountAdvent(screen: HTMLElement, store: AdventStore, onSto
     event.preventDefault();
     const feedback = dialog.querySelector<HTMLElement>('.advent-feedback')!;
     if (fieldsStatus(problem.fields as Field[], draft) !== 'complete') {
-      feedback.textContent = 'Popuni sva polja za odgovor.';
+      feedback.textContent = ui.advent.fillAllFields;
       return;
     }
     const submit = dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -220,7 +221,7 @@ export async function mountAdvent(screen: HTMLElement, store: AdventStore, onSto
     const outcome = await store.check(Number(selected!.dataset.adventDay), draft.answers, draft.checkedFields);
     submit.disabled = false;
     if (outcome.status === 'incomplete') {
-      feedback.textContent = 'Popuni sva polja za odgovor.';
+      feedback.textContent = ui.advent.fillAllFields;
       return;
     }
 
@@ -234,7 +235,7 @@ export async function mountAdvent(screen: HTMLElement, store: AdventStore, onSto
       else control.setAttribute('aria-invalid', 'true');
     });
     feedback.toggleAttribute('data-correct', correct);
-    feedback.textContent = correct ? 'Točno! Prozor je riješen.' : 'Provjeri označene dijelove ili otvori Hint.';
+    feedback.textContent = correct ? ui.advent.correct : ui.advent.checkMarked;
     if (!correct) return;
     const day = Number(selected!.dataset.adventDay);
     markSolved(new Set([...completed, day]));

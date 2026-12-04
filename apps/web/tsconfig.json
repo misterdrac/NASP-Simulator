@@ -7,7 +7,7 @@
     // The controller is a line-by-line port of v21 app.mjs; index checks would obscure the comparison. strict stays on.
     "noUncheckedIndexedAccess": false,
     "types": ["vite/client"],
-    "paths": { "@backend": ["./src/backend/online.ts"] }
+    "paths": { "@lang/*": ["./src/i18n/hr/*"] }
   },
   "include": ["src/**/*.ts", "vite.config.ts", "../../packages/study-core/src/**/*.d.mts"]
 }

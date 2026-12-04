@@ -1,5 +1,6 @@
 # Verbatim v21 reference files are checked against the manifest and never reformatted.
 packages/study-core/src/v21/*.mjs
+packages/study-core/src/i18n/*/*.mjs
 apps/web/public/styles.css
 apps/web/public/advent.css
 apps/web/public/

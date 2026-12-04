@@ -29,6 +29,7 @@ const types = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.webp': 'image/webp',
+  '.png': 'image/png',
   '.json': 'application/json'
 };
 

@@ -55,24 +55,78 @@ test('a finished mock exam shows the mascot without any caption and stays saved 
   expect(await page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith('nasp-vjezba-rezultat:')))).toBe(true);
 });
 
-test('the footer is centered and shows the version line', async ({ page }) => {
+test('the footer is one centered line with the version', async ({ page }) => {
   for (const width of [1440, 360]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(site());
+    const meta = page.locator('.footer-meta');
+    await expect(meta).toHaveText('© 2026. NASP simulator · v1.0.2 - running since 04.12.2026.');
     const footer = await page.evaluate(() => {
       const inner = document.querySelector('.footer-inner')!.getBoundingClientRect();
-      const centerOf = (selector: string) => {
-        const box = document.querySelector(selector)!.getBoundingClientRect();
-        return box.left + box.width / 2;
-      };
+      const line = document.querySelector('.footer-meta')!;
+      const box = line.getBoundingClientRect();
       return {
-        innerCenter: inner.left + inner.width / 2,
-        centers: ['.site-footer summary', '.footer-year', '.footer-version'].map(centerOf),
-        aligns: ['.footer-year', '.footer-version'].map(selector => getComputedStyle(document.querySelector(selector)!).textAlign)
+        offset: Math.abs(box.left + box.width / 2 - (inner.left + inner.width / 2)),
+        textAlign: getComputedStyle(line).textAlign,
+        lines: Math.round(box.height / parseFloat(getComputedStyle(line).lineHeight))
       };
     });
-    for (const center of footer.centers) expect(Math.abs(center - footer.innerCenter), `${width}px`).toBeLessThan(2);
-    expect(footer.aligns).toEqual(['center', 'center']);
-    await expect(page.locator('.footer-version')).toHaveText('v1.0.1 - running since 04.12.2026.');
+    expect(footer.offset, `${width}px`).toBeLessThan(2);
+    expect(footer.textAlign).toBe('center');
+    if (width === 1440) expect(footer.lines).toBe(1);
+  }
+});
+
+test('the language switch keeps the current view and every language has its own content', async ({ page }) => {
+  await page.goto(site('#dokazi'));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hr');
+  await expect(page.locator('#proofs-tab')).toHaveText('Dokazi');
+
+  await page.locator('.lang-switch [data-language="en"]').click();
+  await expect(page).toHaveURL(appUrl + '/en/#dokazi');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#proofs-tab')).toHaveText('Proofs');
+  await expect(page.locator('#proofs-tab')).toHaveAttribute('aria-current', /.+/);
+  await settled(page);
+  expect(await page.locator('#screen').innerText()).not.toMatch(/[čćžšđ]/i);
+
+  await page.locator('.lang-switch [data-language="de"]').click();
+  await expect(page).toHaveURL(appUrl + '/de/#dokazi');
+  await expect(page.locator('#proofs-tab')).toHaveText('Beweise');
+  await page.locator('#lectures-tab').click();
+  await settled(page);
+  expect(await page.locator('#screen').innerText()).not.toMatch(/[čćžšđ]/i);
+
+  await page.locator('.lang-switch [data-language="hr"]').click();
+  await expect(page).toHaveURL(appUrl + '/#predavanja');
+  await expect(page.locator('#lectures-tab')).toHaveText('Predavanja');
+});
+
+test('a colour palette changes the tokens in both themes and is remembered across languages', async ({ page }) => {
+  await page.goto(site());
+  const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  expect(await accent()).toBe('#205540');
+  await expect(page.locator('[data-palette-choice="forest"]')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('[data-palette-choice="ocean"]').click();
+  expect(await accent()).toBe('#1d4f7a');
+  await expect(page.locator('[data-palette-choice="ocean"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#theme-toggle').click();
+  expect(await accent()).toBe('#9cc8ee');
+
+  await page.goto(appUrl + '/de/');
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'ocean');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('[data-palette-choice="forest"]').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.*/);
+});
+
+test('every language has the NASP Simulator tab title and the site icon', async ({ page }) => {
+  for (const path of ['/', '/en/', '/de/']) {
+    await page.goto(appUrl + path);
+    await expect(page).toHaveTitle('NASP Simulator');
+    const icon = await page.locator('link[rel="icon"]').evaluate(link => (link as HTMLLinkElement).href);
+    expect(icon).toMatch(/\/icon_web\.png$/);
+    expect((await page.request.get(icon)).headers()['content-type']).toContain('image/png');
   }
 });

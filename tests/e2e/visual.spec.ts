@@ -3,7 +3,8 @@ import { appUrl, differenceRatio, referenceUrl, settled, site } from './support.
 
 /**
  * v21 versus the published site on the same route, width and theme. The intentionally changed texts (the Advent
- * tab, the Advent title and the centered footer) are hidden in both screenshots; everything else must match v21.
+ * tab, the Advent title and the centered footer) are hidden in both screenshots, and the header controls (v21: the
+ * theme toggle; now: language, palette and theme) are taken out of both layouts; everything else must match v21.
  */
 const views = [
   { name: 'katalog', hash: '' },
@@ -24,6 +25,14 @@ async function capture(page: Page, base: string, hash: string, theme: 'light' | 
     document.documentElement.dataset.theme = selected;
     for (const renamed of document.querySelectorAll('#advent-tab, .advent-header h1, .footer-inner'))
       renamed.setAttribute('style', 'visibility:hidden');
+    for (const controls of document.querySelectorAll('.site-prefs, #theme-toggle'))
+      controls.setAttribute('style', 'display:none');
+    // Deep links scrolled under the full header; scroll again now that both headers have the same height.
+    if (location.hash.startsWith('#predavanja-')) {
+      const header = document.querySelector<HTMLElement>('.site-header')!;
+      document.documentElement.style.setProperty('--site-header-height', header.offsetHeight + 'px');
+      document.querySelector(location.hash)?.scrollIntoView();
+    }
   }, theme);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);

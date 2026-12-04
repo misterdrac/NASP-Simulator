@@ -1,0 +1,122 @@
+/* Colour palettes. `forest` (no attribute) keeps the v21 tokens from styles.css; the others replace the hue of the
+   neutral and accent tokens in both themes. Error and warning colours (--rust, --neutral-*) stay the same. */
+:root[data-palette='ocean'] {
+  --background: #f6f8fa;
+  --ink: #1c2530;
+  --muted: #4f5d6c;
+  --paper: #fff;
+  --rule: #d6dee6;
+  --accent: #1d4f7a;
+  --accent-dark: #133652;
+  --accent-soft: #e4edf5;
+  --control-border: #8796a6;
+  --track: #dde4ea;
+  --surface: #f1f4f7;
+  --table-head: #e8eef4;
+  --on-accent: #fff;
+}
+:root[data-palette='ocean'][data-theme='dark'] {
+  --background: #12181f;
+  --ink: #edf2f7;
+  --muted: #b3c0cd;
+  --paper: #1a222c;
+  --rule: #36475a;
+  --accent: #9cc8ee;
+  --accent-dark: #c3e0f8;
+  --accent-soft: #263a50;
+  --control-border: #6f8499;
+  --track: #344353;
+  --surface: #212b36;
+  --table-head: #26323f;
+  --on-accent: #0e2034;
+}
+:root[data-palette='plum'] {
+  --background: #f9f7fa;
+  --ink: #261f2b;
+  --muted: #5e5366;
+  --paper: #fff;
+  --rule: #e0d8e4;
+  --accent: #5d3478;
+  --accent-dark: #3f2153;
+  --accent-soft: #efe6f4;
+  --control-border: #9a8ca3;
+  --track: #e6dfea;
+  --surface: #f5f1f7;
+  --table-head: #eee7f2;
+  --on-accent: #fff;
+}
+:root[data-palette='plum'][data-theme='dark'] {
+  --background: #1a151d;
+  --ink: #f4eef7;
+  --muted: #c5b8cc;
+  --paper: #241d28;
+  --rule: #46394d;
+  --accent: #d4b0ea;
+  --accent-dark: #e8d2f6;
+  --accent-soft: #3d2c48;
+  --control-border: #87739a;
+  --track: #41344a;
+  --surface: #2c2431;
+  --table-head: #332939;
+  --on-accent: #23122e;
+}
+:root[data-palette='amber'] {
+  --background: #faf8f5;
+  --ink: #2b2219;
+  --muted: #63574a;
+  --paper: #fff;
+  --rule: #e5dccf;
+  --accent: #8a4a12;
+  --accent-dark: #5f320a;
+  --accent-soft: #f4e9dc;
+  --control-border: #a39380;
+  --track: #ebe3d7;
+  --surface: #f6f2ec;
+  --table-head: #f0e8dc;
+  --on-accent: #fff;
+}
+:root[data-palette='amber'][data-theme='dark'] {
+  --background: #1c1712;
+  --ink: #f7f1ea;
+  --muted: #cdbfae;
+  --paper: #26201a;
+  --rule: #4a3e31;
+  --accent: #f0c08a;
+  --accent-dark: #f8dbb8;
+  --accent-soft: #46341f;
+  --control-border: #937e66;
+  --track: #43392d;
+  --surface: #2e271f;
+  --table-head: #352c22;
+  --on-accent: #2c1a06;
+}
+:root[data-palette='graphite'] {
+  --background: #f7f7f8;
+  --ink: #1f2328;
+  --muted: #565c65;
+  --paper: #fff;
+  --rule: #dcdee2;
+  --accent: #2f3d52;
+  --accent-dark: #1c2738;
+  --accent-soft: #e8ebf0;
+  --control-border: #8f959e;
+  --track: #e1e3e7;
+  --surface: #f2f3f5;
+  --table-head: #eaecef;
+  --on-accent: #fff;
+}
+:root[data-palette='graphite'][data-theme='dark'] {
+  --background: #151719;
+  --ink: #eff1f4;
+  --muted: #b9bec6;
+  --paper: #1e2124;
+  --rule: #3b4047;
+  --accent: #b7c4d8;
+  --accent-dark: #d6dfec;
+  --accent-soft: #2f3742;
+  --control-border: #7c838d;
+  --track: #383d44;
+  --surface: #25282c;
+  --table-head: #2b2f34;
+  --on-accent: #141b26;
+}

@@ -39,5 +39,27 @@ for (const file of files.filter(path => /\.(js|css|html|json|txt)$/.test(path)))
     }
   }
 }
+// Each language build has its own page, and the translations carry no Croatian text.
+for (const [folder, lang] of [
+  ['', 'hr'],
+  ['en', 'en'],
+  ['de', 'de']
+]) {
+  const index = join(site, folder, 'index.html');
+  if (!existsSync(index) || !readFileSync(index, 'utf8').includes(`<html lang="${lang}">`)) {
+    problems++;
+    console.error(`Missing or wrong ${lang} page: ${index}`);
+  }
+  if (lang === 'hr') continue;
+  for (const file of filesIn(join(site, folder)).filter(path => /\.(js|html)$/.test(path))) {
+    // The search folds "đ" to "d" in every language; that one call is not Croatian text.
+    const text = readFileSync(file, 'utf8').replaceAll('.replaceAll(`đ`,`d`)', '');
+    const match = /[čćžšđČĆŽŠĐ]/.exec(text);
+    if (match) {
+      problems++;
+      console.error(`Croatian text in the ${lang} build (${file}): "${match[0]}"`);
+    }
+  }
+}
 if (problems) process.exit(1);
 console.log(`Bundle check passed: ${files.length} files in build/site, no server code, credentials or removed names.`);

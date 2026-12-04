@@ -1,82 +1,67 @@
 <!doctype html>
-<html lang="hr">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#f8f9f7" />
-    <meta name="description" content="Privatna predavanja i vježba za oba kolokvija i završni iz NASP-a." />
-    <title>Napredni algoritmi i strukture podataka — 2026./2027. akademska godina</title>
+    <meta name="description" content="{{description}}" />
+    <title>NASP Simulator</title>
+    <link rel="icon" type="image/png" href="/icon_web.png" />
+    <script>
+      try {
+        const palette = localStorage.getItem('nasp-palette');
+        if (palette) document.documentElement.dataset.palette = palette;
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/advent.css" />
     <link rel="stylesheet" href="/src/styles/site.css" />
+    <link rel="stylesheet" href="/src/styles/palettes.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="top-inner">
         <div class="brand">
-          <strong>Napredni algoritmi i strukture podataka</strong>
-          <span>— 2026./2027. akademska godina</span>
+          <strong>{{brandTitle}}</strong>
+          <span>— {{brandYear}}</span>
         </div>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Tamna tema" aria-pressed="false">Tamna tema</button>
+        <div class="site-prefs">
+          <nav class="lang-switch" aria-label="{{languageLabel}}">{{languageLinks}}</nav>
+          <div class="palette-picker" role="group" aria-label="{{paletteLabel}}">{{paletteButtons}}</div>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="{{darkTheme}}" aria-pressed="false">{{darkTheme}}</button>
         <nav class="tabs" aria-label="Simulator">
-          <a href="#predavanja" id="lectures-tab">Predavanja</a>
-          <button type="button" data-kind="problems" aria-pressed="true">Zadaci</button>
-          <button type="button" data-kind="theory" aria-pressed="false">Teorija</button>
-          <button type="button" data-kind="mock" aria-pressed="false">Probni kolokvij</button>
-          <button type="button" data-kind="final" aria-pressed="false">Probni završni</button>
-          <a href="#banka-pitanja" id="bank-tab">Banka pitanja</a>
-          <a href="#dokazi" id="proofs-tab">Dokazi</a>
-          <button type="button" id="stats-tab" aria-pressed="false">Statistika</button>
-          <a href="#advent" id="advent-tab">NASP Adventska kućica</a>
+          <a href="#predavanja" id="lectures-tab">{{tabLectures}}</a>
+          <button type="button" data-kind="problems" aria-pressed="true">{{tabProblems}}</button>
+          <button type="button" data-kind="theory" aria-pressed="false">{{tabTheory}}</button>
+          <button type="button" data-kind="mock" aria-pressed="false">{{tabMock}}</button>
+          <button type="button" data-kind="final" aria-pressed="false">{{tabFinal}}</button>
+          <a href="#banka-pitanja" id="bank-tab">{{tabBank}}</a>
+          <a href="#dokazi" id="proofs-tab">{{tabProofs}}</a>
+          <button type="button" id="stats-tab" aria-pressed="false">{{tabStats}}</button>
+          <a href="#advent" id="advent-tab">{{tabAdvent}}</a>
         </nav>
       </div>
     </header>
     <main class="workspace">
       <p id="storage-note" class="notice" role="status" hidden></p>
-      <section id="screen" class="screen" tabindex="-1" aria-label="Sadržaj simulatora"></section>
+      <section id="screen" class="screen" tabindex="-1" aria-label="{{screenLabel}}"></section>
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
         <details>
-          <summary>Materijali i bodovanje</summary>
-          <div class="source-copy">
-            <p>
-              P01–P06 prate
-              <a
-                href="https://chatgpt.com/library?file_id=libfile_a2db52304c208191a171248b6d056bd0&amp;account_id=personal"
-                target="_blank"
-                rel="noopener"
-                >zbirku NASP</a
-              >
-              i
-              <a
-                href="https://chatgpt.com/library?file_id=libfile_1877588546688191922777c19f1dcd2e&amp;account_id=personal"
-                target="_blank"
-                rel="noopener"
-                >rekonstrukciju prvog kolokvija</a
-              >. P07–P12 prate izvorne slajdove čije su oznake uz zadatke i pitanja.
-            </p>
-            <p>
-              Probni kolokvij vrijedi 35 bodova, a probni završni 30. Na kolokviju sa sedam pitanja svako vrijedi 5 bodova. Pisani
-              dokaz označen je s * i boduje se prema kriterijima za samoprocjenu. U redovnoj vježbi zadatak vrijedi 2 boda, a
-              teorijsko pitanje 1 bod. Rješenja se otvaraju nakon predaje.
-            </p>
-            <p>
-              Mjerač pojedinog zadatka miruje kad napustiš zadatak. Za probni kolokvij ili završni odaberi limit od 90 do 150
-              minuta. Nakon isteka mjerač ide u minus, a odgovore možeš mijenjati do predaje. Sesije, rezultati i tema spremaju se u ovom pregledniku.
-            </p>
-          </div>
+          <summary>{{footerSummary}}</summary>
+          <div class="source-copy">{{footerDetails}}</div>
         </details>
-        <p class="footer-year">© 2026. NASP simulator</p>
-        <p class="footer-version">v1.0.1 - running since 04.12.2026.</p>
+        <p class="footer-meta"><span>© 2026. NASP simulator</span> · <span>v1.0.2 - running since 04.12.2026.</span></p>
       </div>
     </footer>
     <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
       <h2 id="confirm-title"></h2>
       <p id="confirm-description"></p>
       <form method="dialog" class="actions">
-        <button type="submit" value="cancel" class="button secondary" autofocus>Odustani</button>
+        <button type="submit" value="cancel" class="button secondary" autofocus>{{cancel}}</button>
         <button type="submit" value="confirm" class="button danger" id="confirm-action"></button>
       </form>
     </dialog>

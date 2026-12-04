@@ -1,94 +1,88 @@
-# NASP v1.0.1 — simulator
+# NASP Simulator
 
-Static web simulator for practicing *Napredni algoritmi i strukture podataka*, built from the verified **v21**
-reference (commit `2cbecbcec40e2ebb86e4e4d5a84f74f6017936d7`). The Croatian UI, all nine sections, lectures,
-generators, scoring, artwork and the animated Advent house are carried over from v21.
+**Live: <https://misterdrac.github.io/NASP-Simulator/>** · [English](https://misterdrac.github.io/NASP-Simulator/en/) ·
+[Deutsch](https://misterdrac.github.io/NASP-Simulator/de/) · [Changelog](CHANGELOG.md)
 
-- **Free, no backend.** It is a static site (HTML, CSS, JavaScript, WebP images) with no server, database, account
-  or external API. It is published on GitHub Pages.
-- **Data stays in the visitor's browser** (`localStorage`, the v21 keys `nasp-vjezba-*`): sessions, answers,
-  results, self-assessments, theme and Advent ticks. Nothing is shared between devices or browsers, and clearing the
-  browser data removes it. Data saved by the earlier v21 site in the same browser and origin keeps working.
-- **Anyone with the link can use it.** There is no login.
+NASP Simulator is a free study and exam-practice site for the university course *Napredni algoritmi i strukture
+podataka* (Advanced Algorithms and Data Structures). It takes you through the course material and lets you practise for
+both midterms and the final exam the way they are actually written: generated problems with exact answers, theory
+questions, written proofs and timed mock exams.
 
-## Changes from v21
+## What you can do
 
-| Change | Where |
+| Section | What it offers |
 |---|---|
-| No mention of the professor's name: the summary-mascot caption line is removed. The caricatures stay. | `veteran.mjs` |
-| The Advent house is called **"NASP Adventska kućica"** (tab and title) | `index.html`, `advent.mjs`, `views/advent-view.ts` |
-| The Advent hint is labeled **"Hint"**, and the Advent image description is neutral | `advent.mjs`, `views/advent-view.ts` |
-| Internal names `advent-ivan…` → `advent-lik…` (classes and two image files) | `advent.css`, `advent.mjs`, `views/advent-view.ts` |
-| Footer text is centered, with the line "v1.0.1 - running since 04.12.2026." | `index.html`, `src/styles/site.css` |
-| Controller ported to strict TypeScript; storage behind a small interface | `apps/web/src/app/`, `apps/web/src/storage/` |
+| **Lectures** (P01–P12) | Lecture notes for each topic with worked examples, formulas and interactive labs (for example red-black tree insertion and deletion with NULL leaves, skip lists, Huffman coding) |
+| **Problems** | Generated problems per lecture or mixed. Each one is new: asymptotics, recurrences, dynamic programming, greedy algorithms, amortized analysis, graphs, trees, complexity. You get step-by-step solutions after you submit |
+| **Theory** | Multiple-choice quizzes on the concepts behind each lecture, with explanations |
+| **Mock midterm / mock final** | Timed exams (90–150 min) with the real composition and scoring: 35 points for a midterm, 30 for the final |
+| **Question bank** | Every question type in one searchable list |
+| **Proofs** | Written proofs with a model solution and criteria for self-assessment |
+| **Statistics** | Your session history, points by lecture and topics worth repeating |
+| **NASP Advent House** | An animated Advent calendar with one problem a day from 1 to 24 December |
 
-Every change to the v21 files is recorded in `tests/fixtures/v21/name-changes.json`. A unit test reverses exactly
-those edits and checks that each v21 file then matches the verified v21 hash, so nothing else was altered. The
-build fails if the removed name appears anywhere in the published files.
+Other features:
 
-## Layout
+- **Three languages:** Croatian (the original), English and German, covering both the interface and all course content.
+  The HR · EN · DE switch keeps the section you are on.
+- **Five colour palettes** (Forest, Ocean, Plum, Amber, Graphite), each with a light and a dark theme.
+- **Responsive layout** from 320 px phones to wide desktop screens. Keyboard navigation and reduced-motion support.
+- **No account, no tracking.** Sessions, answers, results, theme and palette are saved only in your browser
+  (`localStorage`), so they stay on that device. Clearing the browser data removes them.
+
+## How it works
+
+The site is fully static: HTML, CSS, JavaScript and WebP images on GitHub Pages, with no server, database or external
+API. Problems are generated in the browser from a seed, so every attempt is different and is graded exactly.
+Croatian is published at the site root, English in `en/` and German in `de/`. Each language is its own build of the
+same code, so all three stay in sync.
+
+## Run it locally
+
+Prerequisite: Node.js 22.12 or newer.
+
+```powershell
+npm ci
+npm run dev                          # http://127.0.0.1:5173 (Croatian, hot reload)
+$env:NASP_LANG = 'en'; npm run dev   # the same in English ('de' for German)
+npm run build                        # build/site with all three languages + bundle check
+npm run preview                      # http://127.0.0.1:8090/NASP-Simulator/ (same layout as GitHub Pages)
+```
+
+| Check | Command |
+|---|---|
+| Lint and format check | `npm run lint` |
+| Type-check (strict TypeScript) | `npm run typecheck` |
+| Unit tests (scoring rules, content integrity, en/de translation check) | `npm test` |
+| Browser tests (visual comparison, languages, palettes, layout, Advent) | `npx playwright install chromium` once, then `npm run test:e2e` |
+| Translation check for one language | `node scripts/check-translation.mjs en` (or `de`) |
+
+## Project layout
 
 | Path | Contents |
 |---|---|
-| `packages/study-core/src/v21/` | The 23 v21 logic and view modules (generators, scoring, lectures, proofs, Advent) with `.d.mts` type declarations |
-| `apps/web/index.html`, `apps/web/src/` | Page shell; controller (port of v21 `app.mjs`), browser storage, Advent view |
-| `apps/web/public/` | v21 `styles.css`, `advent.css` and all 16 WebP images |
-| `scripts/` | Bundle check, local static server, GitHub Pages sub-path staging |
-| `tests/unit/`, `tests/e2e/` | Vitest (v21 integrity and rules), Playwright (comparison with v21, Advent, responsive layout, site checks) |
-| `.github/workflows/pages.yml` | Builds, tests and publishes `build/site` to GitHub Pages on every push to `main` |
-| `docs/` | The technical specification (name references removed) and the deployment guide |
+| `packages/study-core/src/v21/` | Course content and logic: problem generators, scoring, lectures, proofs, Advent (Croatian original) |
+| `packages/study-core/src/i18n/en/`, `…/de/` | English and German copies of those modules: same code, translated text |
+| `apps/web/` | The site: page shell, controller, browser storage, palettes, per-language UI text (`src/i18n/`) |
+| `scripts/` | Per-language build, bundle check, translation check, local server, GitHub Pages staging |
+| `tests/` | Vitest unit tests and Playwright browser tests |
+| `.github/workflows/pages.yml` | Tests, builds and deploys to GitHub Pages on every push to `main` |
+| `docs/` | Technical specification and the deployment guide ([DEPLOY.md](docs/DEPLOY.md)) |
 
-## Windows commands (PowerShell)
+## Publishing
 
-Prerequisite: Node.js 22.12+ (verified with 24.9.0 / npm 11.6.3).
-
-```powershell
-cd "D:\.Programming\Web Projects\NASP Simulator"
-npm ci
-npm run dev           # http://127.0.0.1:5173 with hot reload
-npm run build         # build/site + bundle check
-npm run preview       # http://127.0.0.1:8090/NASP-Simulator/ (same layout as GitHub Pages)
-```
-
-| Purpose | Command |
-|---|---|
-| Lint + format check | `npm run lint` |
-| Type-check (strict) | `npm run typecheck` |
-| Unit tests | `npm test` |
-| Playwright (builds, stages the sub-path, serves the v21 reference on 8091) | `npx playwright install chromium` once, then `npm run test:e2e` |
-| Dependency audit | `npm run audit:prod` and `npm run audit:all` |
-
-## Publishing on GitHub Pages
-
-Repository: <https://github.com/misterdrac/NASP-Simulator>. The site will be at
-**<https://misterdrac.github.io/NASP-Simulator/>**. Step-by-step guide: [docs/DEPLOY.md](docs/DEPLOY.md). In short:
-enable Pages with source "GitHub Actions", then commit and `git push -u origin main`. The workflow
-`.github/workflows/pages.yml` tests, builds and deploys on every push to `main`.
-
-GitHub Pages limits (checked 2026-12-03): soft 100 GB/month bandwidth and 1 GB per site, and it is not meant for
-commercial sites. The site is about 2 MB.
-
-## Verified results
-
-Run on 2026-12-04, Windows 11, Node 24.9.0, Chromium (Playwright). Working tree, not yet committed.
-
-| Check | Result |
-|---|---|
-| `npm ci` | 145 packages audited, 0 vulnerabilities |
-| `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | 61 / 61 passed: every v21 file matches the verified hash after undoing the recorded name changes; 35/30-point exam composition, comma/fraction/partial scoring, proof self-assessment, all 24 Advent answer keys |
-| `npm run build` | `build/site` built; bundle check passed (no server code, credentials or removed names) |
-| `npm run test:e2e` | 36 / 36 passed (incl. centered footer with the version line at 1440 and 360 px) against the site under `/NASP-Simulator/`. v21 pixel comparison of catalog, P08, bank, proofs, statistics and Advent at 1440 and 360 px in light and dark. Also: header, footer and deep links; P08 NULL leaves; Advent snow, animation pause, focus return, reduced motion, narrow layout, "Hint", and a tick that survives a reload; no width from 320 to 1920 px scrolls sideways; no page or attribute shows the removed name; no request leaves the site; a mock exam scored out of 35 with no mascot caption, saved after a reload |
-| `npm run audit:prod` / `npm run audit:all` | 0 vulnerabilities / 0 vulnerabilities |
+Every push to `main` runs lint, type-check and the unit tests, builds the three languages, and deploys to GitHub
+Pages. The build fails if the translations drift from the original structure, or if the site contains server code,
+credentials or text that must not be published. Details: [docs/DEPLOY.md](docs/DEPLOY.md). Each release is described
+in the [changelog](CHANGELOG.md) and on the repository's **Releases** page.
 
 ## Security notes
 
 There is no server, account or database, so server-side attacks (SQL injection, session theft, CSRF) don't apply.
-What remains is the browser side:
+Text a visitor types is always shown as text, never as HTML; question markup comes only from the site's own
+generators; no external scripts are loaded. Results in `localStorage` are readable by anyone with access to that
+browser profile, and answer keys are computable in the browser: this is a learning tool, not an exam system.
 
-- **XSS.** Free text a visitor types (proof answers) is always shown as text, never as HTML. Question markup comes only
-  from the site's own generators.
-- **External scripts.** None are loaded.
-- **Storage.** Results live in `localStorage`, which is readable by anyone with access to that browser profile.
-- **Answer keys.** The answer key of a practice question is computable in the browser; this is a learning tool, not
-  an exam system.
+## License
+
+[MIT](LICENSE)

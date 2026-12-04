@@ -1,12 +1,106 @@
-/* Project additions on top of the unchanged v21 styles. */
-
-/* Footer: centered text, including the "Materijali i bodovanje" toggle and the version line. */
+/* Additions to the v21 styles: centred one-line footer, and the language / palette / theme controls. */
 .site-footer .footer-inner {
   text-align: center;
 }
 .site-footer summary {
   margin-inline: auto;
 }
-.footer-version {
-  margin-top: 4px;
+.footer-meta {
+  margin-top: 12px;
+}
+.footer-meta span {
+  white-space: nowrap;
+}
+
+.site-prefs {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  /* Sits right, next to the theme toggle. */
+  margin-left: auto;
+}
+
+.lang-switch {
+  display: flex;
+  gap: 2px;
+}
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 32px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+.lang-switch a:hover {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+.lang-switch a[aria-current] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.palette-picker {
+  display: flex;
+  gap: 2px;
+}
+.palette-picker button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.palette-picker button::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    0 0 0 1px var(--rule);
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+.palette-picker button:hover::before {
+  transform: scale(1.12);
+}
+.palette-picker button[aria-pressed='true']::before {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--swatch);
+}
+.palette-picker button:focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette-picker button::before {
+    transition: none;
+  }
+}
+@media (max-width: 560px) {
+  /* Phones: title and theme toggle on the first row, language and palette below them. */
+  .site-prefs {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: space-between;
+    padding-bottom: 4px;
+  }
+  .tabs {
+    order: 2;
+  }
 }
