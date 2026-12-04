@@ -1,0 +1,13 @@
+# Verbatim v21 reference files are checked against the manifest and never reformatted.
+packages/study-core/src/v21/*.mjs
+apps/web/public/styles.css
+apps/web/public/advent.css
+apps/web/public/
+build/
+node_modules/
+.nasp-import/
+package-lock.json
+*.md
+.playwright-mcp/
+tests/e2e/.artifacts/
+apps/web/index.html

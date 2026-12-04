@@ -1,0 +1,10 @@
+{
+  "name": "@nasp/study-core",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./v21/*": "./src/v21/*"
+  }
+}

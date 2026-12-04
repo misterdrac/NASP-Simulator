@@ -1,0 +1,9 @@
+{
+  "name": "@nasp/web",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

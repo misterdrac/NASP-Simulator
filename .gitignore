@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+build/
+dist/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+tests/e2e/.artifacts/
+
+# Imported reference package (kept locally, never committed)
+.nasp-import/
+*.zip
+
+# Environment files (none are needed; kept out of Git just in case)
+.env
+.env.*
+*.pem
+*.key
+
+
+# Local tooling
+.vscode/
+.idea/
+*.log
+.DS_Store
+
+# Local browser tooling output
+.playwright-mcp/

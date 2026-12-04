@@ -1,0 +1,41 @@
+{
+  "reason": "Owner decision (2026-12-04): no mention of the professor's name; the Advent house is called \"NASP Adventska kućica\" and the hint \"Hint\". Caricature images stay.",
+  "changes": [
+    {
+      "file": "veteran.mjs",
+      "from": "    </div>\n    <figcaption>8-bitna karikatura prof. dr. sc. Ivana Štajduhara i izmišljena izreka NASP veterana</figcaption>\n  </figure>",
+      "to": "    </div>\n  </figure>"
+    },
+    {
+      "file": "advent.mjs",
+      "from": "<h1 tabindex=\"-1\">Ivanova adventska kućica</h1>",
+      "to": "<h1 tabindex=\"-1\">NASP Adventska kućica</h1>"
+    },
+    {
+      "file": "advent.mjs",
+      "from": "aria-label=\"Ivan zamahuje bičem kraj snjegovića koji rješava zadatke na računalu. Drugi Ivan mete snijeg.\"",
+      "to": "aria-label=\"Lik zamahuje bičem kraj snjegovića koji rješava zadatke na računalu. Drugi lik mete snijeg.\""
+    },
+    {
+      "file": "advent.mjs",
+      "from": "<summary>Ivanov savjet</summary>",
+      "to": "<summary>Hint</summary>"
+    },
+    {
+      "file": "advent.mjs",
+      "from": "'Provjeri označene dijelove ili otvori Ivanov savjet.'",
+      "to": "'Provjeri označene dijelove ili otvori Hint.'"
+    }
+  ],
+  "tokens": [
+    {
+      "files": ["advent.css", "advent.mjs"],
+      "from": "advent-ivan",
+      "to": "advent-lik"
+    }
+  ],
+  "renamedFiles": {
+    "advent-ivan-bic.webp": "advent-lik-bic.webp",
+    "advent-ivan-metla.webp": "advent-lik-metla.webp"
+  }
+}

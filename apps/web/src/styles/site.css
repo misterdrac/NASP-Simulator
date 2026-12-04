@@ -1,0 +1,12 @@
+/* Project additions on top of the unchanged v21 styles. */
+
+/* Footer: centered text, including the "Materijali i bodovanje" toggle and the version line. */
+.site-footer .footer-inner {
+  text-align: center;
+}
+.site-footer summary {
+  margin-inline: auto;
+}
+.footer-version {
+  margin-top: 4px;
+}

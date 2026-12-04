@@ -1,0 +1,178 @@
+{
+  "files": {
+    "advent-ivan-bic.webp": {
+      "bytes": 73832,
+      "sha256": "84869a2af3bb2d4d890f8594af253c7804ac114ce2a1134b07d7d6eb4e0e84d3"
+    },
+    "advent-ivan-metla.webp": {
+      "bytes": 92946,
+      "sha256": "52bff43a76060dfd77834735fcc7da8e83e8f25ca70e8b8c6217df956cdbaa60"
+    },
+    "advent-kucica.webp": {
+      "bytes": 287886,
+      "sha256": "b0f4676a8ef4af422bc27713f9680f12f21e9102af7727f307ad77d7e9d6cae8"
+    },
+    "advent-snijeg.webp": {
+      "bytes": 175038,
+      "sha256": "26fbd84fb549e500cdf0a9d29aa7e223a7daea9e60346602b599c4cc0d0bb3ae"
+    },
+    "advent-snjegovic.webp": {
+      "bytes": 93752,
+      "sha256": "c761323de19c464ee8ae2b7d236e8096a8d1ddf13d46081a0942e06f3be11f23"
+    },
+    "advent.css": {
+      "bytes": 15160,
+      "sha256": "9c7ef2c6892434c11fe7b2ebdfa74f9a75fd96bd2eaa3413d8c7e3aa87e3211e"
+    },
+    "advent.mjs": {
+      "bytes": 10183,
+      "sha256": "1789634b3ac50c9aafec26816396253fc2c8f15451094766558a772bcf09b19c"
+    },
+    "answer-fields.mjs": {
+      "bytes": 2899,
+      "sha256": "955a2893f64417a69a03c7d1e5529879bb53e6ea4d5cc8469cf661a0c00edff2"
+    },
+    "app.mjs": {
+      "bytes": 65078,
+      "sha256": "aa2a32a739b2746367c2cabe6f5d75b0cc386a162236f7cc7b5c91bd008d56df"
+    },
+    "exam.mjs": {
+      "bytes": 4287,
+      "sha256": "245cd6d318d979b0162f5d3ae5c0ef5a9220ac3db512b466c6e9455b80156c11"
+    },
+    "index.html": {
+      "bytes": 3661,
+      "sha256": "19da7db5a351b95f850a9735d0458fab7ac3ffae89c329038d806ab5eef60767"
+    },
+    "later-problems.mjs": {
+      "bytes": 22301,
+      "sha256": "a3067259f7326a68f27a369c4263cde47bcf1ccd2e3b047bef77c32611c91756"
+    },
+    "lecture-examples.mjs": {
+      "bytes": 6460,
+      "sha256": "9c0852254c0e684f9865637d0742b63558adcbcf6bd03cfeb45a4a82d77adac1"
+    },
+    "lecture-format.mjs": {
+      "bytes": 497,
+      "sha256": "49ea0b2fc269e4d494d2842215ea256bee07410143db4984d273c70734c73d3a"
+    },
+    "lecture-guide.mjs": {
+      "bytes": 4323,
+      "sha256": "c7e4ecb280a2f1e645b2b2e955f1a977f84124590094d514b21f60cac1598eb3"
+    },
+    "lecture-labs.mjs": {
+      "bytes": 24345,
+      "sha256": "846b806b7a04f8f22e8dd28f05ab2b50337db4a2ca64c11c32e7b639c80b0545"
+    },
+    "lectures-first.mjs": {
+      "bytes": 34417,
+      "sha256": "7576ae4ecda389e4fb61929e9fe82838f2e3016d755531d087c2dfce053b4d27"
+    },
+    "lectures-second.mjs": {
+      "bytes": 37105,
+      "sha256": "8b0f380331d090aef81a369e6ba763e0753387af6836e1c4e93ff1aa3e6f772d"
+    },
+    "math-html.mjs": {
+      "bytes": 1500,
+      "sha256": "f6d03b0917335dd76715762e326783a90e1c486a1088acea27e9228f60f79933"
+    },
+    "practice-problems.mjs": {
+      "bytes": 14739,
+      "sha256": "4d937d764b43fca870327152438cfbce27658212229dcb4a38847931cff2cc9e"
+    },
+    "practice.mjs": {
+      "bytes": 11663,
+      "sha256": "084071f031008a5c764cf4b99e57d49788ca14c753af0019d8be12c42d1fecf4"
+    },
+    "problem-format.mjs": {
+      "bytes": 1670,
+      "sha256": "f64c4946dd17ba64aef0d203f8c631584f52943561697bc15073d85158751f06"
+    },
+    "problems.mjs": {
+      "bytes": 24868,
+      "sha256": "0272176c7d83ea0f6f5dae970d2abd00d3927a439ab542add9f98a5016c74226"
+    },
+    "profesor-bodri.webp": {
+      "bytes": 56748,
+      "sha256": "3dafdf8ad99e15000e32e7cd24a378bb2ca4169641f99406f824f994a08a4ac4"
+    },
+    "profesor-mete.webp": {
+      "bytes": 77192,
+      "sha256": "8601534af7456d79934a8db3fab46e9bd42c97aeac5b43b5eeaf35376be5e5e0"
+    },
+    "profesor-metla.webp": {
+      "bytes": 80206,
+      "sha256": "e7edcd01d8382b2d76975c5a87c370c8cb848dda0a74af2fa625fd5b544413e0"
+    },
+    "profesor-nasp.webp": {
+      "bytes": 152206,
+      "sha256": "2bdac3a619b58619b7744508f0d93a6205cc05a4a16b372b54c2d790bfb4a264"
+    },
+    "profesor-objasnjava.webp": {
+      "bytes": 56354,
+      "sha256": "d987423b73dfe1c616016fa8a89e83657f25d4827214abc9b26999e37111d7a7"
+    },
+    "profesor-palac.webp": {
+      "bytes": 56058,
+      "sha256": "f559505dae03d5189e056ad83fa6f808bfea444fd5d77e2455dd31f4e80afb92"
+    },
+    "profesor-razmislja.webp": {
+      "bytes": 50694,
+      "sha256": "f5495f1fac8b84bbf2400a6009538e22ce3dcfea4aae152b3e2271492a340be8"
+    },
+    "profesor-slavi.webp": {
+      "bytes": 59884,
+      "sha256": "b4698633b8f243fad7cecb57e153896875ddd76b18d17d42d6d07c6473e7b406"
+    },
+    "profesor-zamah.webp": {
+      "bytes": 65236,
+      "sha256": "bcfa82dd48eedc7a045cb5e86fd63d0e4df270c13a163ec6e9b7544a32528358"
+    },
+    "proofs.mjs": {
+      "bytes": 33821,
+      "sha256": "71374e8e8a0831e0606abea977793acb83ffdc8d481ddd1bc6be780c41346248"
+    },
+    "red-black-practice.mjs": {
+      "bytes": 17567,
+      "sha256": "21460e8b32ddcf80cc3c8aa36b4f3ba52734e3fd90cfcb11dd17d2f5acc22975"
+    },
+    "red-black-tree.mjs": {
+      "bytes": 11906,
+      "sha256": "397d24d303ceefc347a228b181054e30e653abe2d1c676dd4418db4e3256b9f9"
+    },
+    "rekvizit-bic.webp": {
+      "bytes": 8312,
+      "sha256": "185f09b08de9c49af0abd4c26fc94c4f024247ddb8affa0680a0b06c7c561330"
+    },
+    "rekvizit-metla.webp": {
+      "bytes": 8956,
+      "sha256": "e53ad3c9ec4afda25c44f1fc2f7f5144292aa0adc1bb1e168f789b24ad3226cd"
+    },
+    "results.mjs": {
+      "bytes": 3332,
+      "sha256": "100c0b94fab3b30da7643d3a68c9f72948c19cbd5708f14b5cc7dc58464a46c4"
+    },
+    "styles.css": {
+      "bytes": 39286,
+      "sha256": "a95c15c0158edc78fa2453b808ea2e00be60e64e4876b85f0ec57fbe897f4a54"
+    },
+    "theory-extra.mjs": {
+      "bytes": 58040,
+      "sha256": "6f71a97ae4ceb36e74318fd83cdf78e098c0977ec8527c15323da6647691c6fc"
+    },
+    "theory-scenarios.mjs": {
+      "bytes": 16984,
+      "sha256": "e5f0077083bbc3b6eca0c9654a2da5117743d2d5dc1307f181b853f86ffd660b"
+    },
+    "theory.mjs": {
+      "bytes": 32547,
+      "sha256": "9b73b37ddc0af11fb56f2f441992383025de5d80032bcf23c02803219c35d8e2"
+    },
+    "veteran.mjs": {
+      "bytes": 8540,
+      "sha256": "434f5ff7a6fb437a85e2a5c26df41b5181f6cb5bc944fcfec72cfba6ffdbe5a0"
+    }
+  },
+  "sourceCommit": "2cbecbcec40e2ebb86e4e4d5a84f74f6017936d7",
+  "sourceVersion": "v21"
+}
