@@ -3,6 +3,19 @@
 All notable changes to NASP Simulator. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-04
+
+### Added
+
+- Statistics: **Download statistics (.csv)** exports every saved item (date, session, material, lecture, item, outcome,
+  points, time) with headers in the page language. Croatian and German files use `;`, English `,`. The files open
+  correctly in Excel.
+
+### Changed
+
+- Header: the language links and colour dots are replaced by two buttons at the far right, **HR** (language menu) and
+  **Tema / Theme / Design**. The theme menu holds the dark-theme switch and the five colour themes.
+
 ## [1.0.2] - 2026-12-04
 
 ### Added
@@ -43,5 +56,6 @@ First public release: a static site on GitHub Pages, built from the verified v21
 
 - All mentions of the professor's name. The caricatures stay, and the caption line under the result mascot is gone.
 
+[1.0.3]: https://github.com/misterdrac/NASP-Simulator/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/misterdrac/NASP-Simulator/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/misterdrac/NASP-Simulator/releases/tag/v1.0.1

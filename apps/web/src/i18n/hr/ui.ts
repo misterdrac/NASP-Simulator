@@ -251,6 +251,28 @@ export const ui = {
     openSummary: 'Otvori sažetak'
   },
 
+  csv: {
+    button: 'Preuzmi statistiku (.csv)',
+    fileName: 'nasp-statistika',
+    separator: ';',
+    headers: [
+      'Završeno',
+      'Sesija',
+      'Vrsta sesije',
+      'Gradivo',
+      'Opseg',
+      'Predavanje',
+      'Vrsta stavke',
+      'Stavka',
+      'Ishod',
+      'Bodovi',
+      'Najviše bodova',
+      'Vrijeme (s)'
+    ],
+    kinds: { problems: 'Zadatak', theory: 'Teorijsko pitanje', proof: 'Dokaz' },
+    outcomes: { correct: 'Točno', partial: 'Djelomično', wrong: 'Netočno', skipped: 'Preskočeno', pending: 'Čeka samoprocjenu' }
+  },
+
   advent: {
     title: 'NASP Adventska kućica',
     intro: 'Otvori prozor i riješi zadatak iza vrata.',

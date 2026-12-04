@@ -262,6 +262,34 @@ export const ui: UiMessages = {
     openSummary: 'Zusammenfassung öffnen'
   },
 
+  csv: {
+    button: 'Statistik herunterladen (.csv)',
+    fileName: 'nasp-statistik',
+    separator: ';',
+    headers: [
+      'Beendet',
+      'Sitzung',
+      'Sitzungsart',
+      'Stoff',
+      'Umfang',
+      'Vorlesung',
+      'Art',
+      'Eintrag',
+      'Ergebnis',
+      'Punkte',
+      'Höchstpunktzahl',
+      'Zeit (s)'
+    ],
+    kinds: { problems: 'Aufgabe', theory: 'Theoriefrage', proof: 'Beweis' },
+    outcomes: {
+      correct: 'Richtig',
+      partial: 'Teilweise richtig',
+      wrong: 'Falsch',
+      skipped: 'Übersprungen',
+      pending: 'Wartet auf Selbsteinschätzung'
+    }
+  },
+
   advent: {
     title: 'NASP-Adventshaus',
     intro: 'Öffne ein Fenster und löse die Aufgabe hinter der Tür.',

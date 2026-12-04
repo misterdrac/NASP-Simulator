@@ -1,5 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { appUrl, settled, site } from './support.ts';
+
+/** Opens a header menu (language-menu or theme-menu) with its button. */
+async function openMenu(page: Page, menu: string) {
+  await page.locator(`[popovertarget="${menu}"]`).click();
+  await expect(page.locator('#' + menu)).toBeVisible();
+}
+
+async function pickLanguage(page: Page, language: string) {
+  await openMenu(page, 'language-menu');
+  await page.locator(`.lang-switch [data-language="${language}"]`).click();
+}
 
 /** The published site: browser-only storage, no server calls, and none of the removed names. */
 const routes = [
@@ -60,7 +71,7 @@ test('the footer is one centered line with the version', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(site());
     const meta = page.locator('.footer-meta');
-    await expect(meta).toHaveText('© 2026. NASP simulator · v1.0.2 - running since 04.12.2026.');
+    await expect(meta).toHaveText('© 2026. NASP simulator · v1.0.3 - running since 04.12.2026.');
     const footer = await page.evaluate(() => {
       const inner = document.querySelector('.footer-inner')!.getBoundingClientRect();
       const line = document.querySelector('.footer-meta')!;
@@ -82,7 +93,7 @@ test('the language switch keeps the current view and every language has its own 
   await expect(page.locator('html')).toHaveAttribute('lang', 'hr');
   await expect(page.locator('#proofs-tab')).toHaveText('Dokazi');
 
-  await page.locator('.lang-switch [data-language="en"]').click();
+  await pickLanguage(page, 'en');
   await expect(page).toHaveURL(appUrl + '/en/#dokazi');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#proofs-tab')).toHaveText('Proofs');
@@ -90,14 +101,14 @@ test('the language switch keeps the current view and every language has its own 
   await settled(page);
   expect(await page.locator('#screen').innerText()).not.toMatch(/[čćžšđ]/i);
 
-  await page.locator('.lang-switch [data-language="de"]').click();
+  await pickLanguage(page, 'de');
   await expect(page).toHaveURL(appUrl + '/de/#dokazi');
   await expect(page.locator('#proofs-tab')).toHaveText('Beweise');
   await page.locator('#lectures-tab').click();
   await settled(page);
   expect(await page.locator('#screen').innerText()).not.toMatch(/[čćžšđ]/i);
 
-  await page.locator('.lang-switch [data-language="hr"]').click();
+  await pickLanguage(page, 'hr');
   await expect(page).toHaveURL(appUrl + '/#predavanja');
   await expect(page.locator('#lectures-tab')).toHaveText('Predavanja');
 });
@@ -108,6 +119,7 @@ test('a colour palette changes the tokens in both themes and is remembered acros
   expect(await accent()).toBe('#205540');
   await expect(page.locator('[data-palette-choice="forest"]')).toHaveAttribute('aria-pressed', 'true');
 
+  await openMenu(page, 'theme-menu');
   await page.locator('[data-palette-choice="ocean"]').click();
   expect(await accent()).toBe('#1d4f7a');
   await expect(page.locator('[data-palette-choice="ocean"]')).toHaveAttribute('aria-pressed', 'true');
@@ -117,6 +129,7 @@ test('a colour palette changes the tokens in both themes and is remembered acros
   await page.goto(appUrl + '/de/');
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'ocean');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await openMenu(page, 'theme-menu');
   await page.locator('[data-palette-choice="forest"]').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.*/);
 });
@@ -129,4 +142,61 @@ test('every language has the NASP Simulator tab title and the site icon', async 
     expect(icon).toMatch(/\/icon_web\.png$/);
     expect((await page.request.get(icon)).headers()['content-type']).toContain('image/png');
   }
+});
+
+test('the header has one language button and one theme button, each opening its menu', async ({ page }) => {
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(site());
+    await expect(page.locator('#language-menu')).toBeHidden();
+    await expect(page.locator('#theme-menu')).toBeHidden();
+    await expect(page.locator('.site-prefs > .pref-button')).toHaveCount(2);
+
+    await openMenu(page, 'language-menu');
+    await expect(page.locator('[popovertarget="language-menu"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.lang-switch a')).toHaveText([/Hrvatski/, /English/, /Deutsch/]);
+    const menu = await page.locator('#language-menu').boundingBox();
+    expect(menu!.x).toBeGreaterThanOrEqual(0);
+    expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#language-menu')).toBeHidden();
+
+    await openMenu(page, 'theme-menu');
+    await expect(page.locator('#theme-toggle')).toBeVisible();
+    await expect(page.locator('[data-palette-choice]')).toHaveCount(5);
+    await page.mouse.click(5, 790);
+    await expect(page.locator('#theme-menu')).toBeHidden();
+  }
+});
+
+test('statistics download every saved item as CSV in the page language', async ({ page }) => {
+  await page.goto(site());
+  await page.locator('[data-action="start"]').click();
+  const card = page.locator('.task-card').first();
+  const number = card.locator('input[type="text"][data-index]').first();
+  if (await number.count()) await number.fill('1');
+  else await card.locator('input[data-index]').first().check();
+  await page.locator('.attempt-toolbar [data-action="finish"]').click();
+  await page.locator('#confirm-action').click();
+  await page.locator('#stats-tab').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-csv"]').click()]);
+  expect(download.suggestedFilename()).toMatch(/^nasp-statistika-\d{4}-\d{2}-\d{2}\.csv$/);
+  const text = (await (await download.createReadStream()).toArray()).join('');
+  expect(text.charCodeAt(0), 'byte-order mark for Excel').toBe(0xfeff);
+  const rows = text.trim().split(/\r\n/);
+  expect(rows[0]).toBe(
+    'Završeno;Sesija;Vrsta sesije;Gradivo;Opseg;Predavanje;Vrsta stavke;Stavka;Ishod;Bodovi;Najviše bodova;Vrijeme (s)'
+  );
+  // v21 saves the items a visitor answered or skipped; here one answered problem.
+  expect(rows).toHaveLength(2);
+  for (const row of rows.slice(1))
+    expect(row).toMatch(/;Zadaci;Prvi kolokvij;.*;(Točno|Djelomično|Netočno|Preskočeno);[\d,]*;2;\d+$/);
+
+  await pickLanguage(page, 'en');
+  await page.locator('#stats-tab').click();
+  const [english] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-csv"]').click()]);
+  expect(english.suggestedFilename()).toMatch(/^nasp-statistics-/);
+  const englishText = (await (await english.createReadStream()).toArray()).join('');
+  expect(englishText).toContain('Finished,Session,Session type');
+  expect(englishText).toMatch(/,Problem,.*,(Correct|Partly correct|Wrong),[\d.]*,2,\d+\r\n$/);
 });

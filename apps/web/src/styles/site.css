@@ -16,91 +16,198 @@
   display: flex;
   align-self: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  /* Sits right, next to the theme toggle. */
+  gap: 6px;
   margin-left: auto;
 }
 
-.lang-switch {
-  display: flex;
-  gap: 2px;
-}
-.lang-switch a {
+/* Two header buttons, each opening a small menu (language; theme and colours). */
+.pref-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  min-height: 32px;
-  border-radius: 6px;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--paper);
   color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
 }
-.lang-switch a:hover {
+.pref-button:hover,
+.pref-button[aria-expanded='true'] {
   color: var(--accent-dark);
+  border-color: var(--control-border);
   background: var(--accent-soft);
 }
-.lang-switch a[aria-current] {
-  color: var(--on-accent);
-  background: var(--accent);
+.pref-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pref-button svg circle[r='1.2'] {
+  fill: currentColor;
+  stroke: none;
 }
 
+.pref-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 210px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top right;
+  transition:
+    opacity 0.14s ease-out,
+    transform 0.14s ease-out,
+    overlay 0.14s allow-discrete,
+    display 0.14s allow-discrete;
+}
+.pref-menu:popover-open {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .pref-menu:popover-open {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.pref-menu-title {
+  padding: 6px 10px 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lang-switch,
 .palette-picker {
-  display: flex;
+  display: grid;
   gap: 2px;
 }
-.palette-picker button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 32px;
+.lang-switch a,
+.palette-picker button,
+.pref-menu .theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
   border: 0;
-  padding: 0;
+  border-radius: 8px;
+  padding: 0 10px;
   background: transparent;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 550;
+  text-align: left;
+  text-decoration: none;
 }
-.palette-picker button::before {
-  content: '';
+.lang-switch a:hover,
+.palette-picker button:hover,
+.pref-menu .theme-toggle:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.pref-code {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.lang-switch a[aria-current],
+.palette-picker button[aria-pressed='true'] {
+  font-weight: 700;
+}
+.lang-switch a[aria-current]::after,
+.palette-picker button[aria-pressed='true']::after {
+  content: '✓';
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.lang-switch a[aria-current] .pref-code {
+  display: none;
+}
+.lang-switch a[aria-current]::after {
+  margin-left: auto;
+}
+.palette-picker button[aria-pressed='true']::after {
+  margin-left: auto;
+}
+.palette-swatch {
   width: 16px;
   height: 16px;
+  flex: none;
   border-radius: 50%;
   background: var(--swatch);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.25),
-    0 0 0 1px var(--rule);
-  transition:
-    transform 0.15s ease-out,
-    box-shadow 0.15s ease-out;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
 }
-.palette-picker button:hover::before {
-  transform: scale(1.12);
+
+/* The dark-theme toggle becomes a switch row at the top of the theme menu. */
+.pref-menu .theme-toggle {
+  justify-content: space-between;
+  margin-bottom: 4px;
 }
-.palette-picker button[aria-pressed='true']::before {
-  box-shadow:
-    0 0 0 2px var(--paper),
-    0 0 0 4px var(--swatch);
+.pref-menu .theme-toggle::before {
+  display: none;
 }
-.palette-picker button:focus-visible {
-  outline-offset: -2px;
-  border-radius: 6px;
+.pref-menu .theme-toggle::after {
+  content: '';
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--track) radial-gradient(circle at 10px 50%, var(--paper) 7px, transparent 7.5px);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+  transition: background-position 0.15s ease-out;
+}
+.pref-menu .theme-toggle[aria-pressed='true']::after {
+  background: var(--accent) radial-gradient(circle at 24px 50%, var(--on-accent) 7px, transparent 7.5px);
+  box-shadow: none;
+}
+
+.stats-export {
+  margin-top: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .palette-picker button::before {
+  .pref-button,
+  .pref-menu {
     transition: none;
   }
 }
-@media (max-width: 560px) {
-  /* Phones: title and theme toggle on the first row, language and palette below them. */
-  .site-prefs {
-    order: 1;
-    flex-basis: 100%;
-    justify-content: space-between;
-    padding-bottom: 4px;
+@media (max-width: 420px) {
+  .pref-button span {
+    display: none;
   }
-  .tabs {
-    order: 2;
+  .pref-button[popovertarget='language-menu'] span {
+    display: inline;
+  }
+}
+
+/* Wide screens: the language and theme buttons sit at the far right of the header bar, not of the content column. */
+@media (min-width: 1200px) {
+  .site-prefs {
+    position: absolute;
+    top: 17px;
+    right: 24px;
   }
 }

@@ -27,10 +27,24 @@
           <span>— {{brandYear}}</span>
         </div>
         <div class="site-prefs">
-          <nav class="lang-switch" aria-label="{{languageLabel}}">{{languageLinks}}</nav>
-          <div class="palette-picker" role="group" aria-label="{{paletteLabel}}">{{paletteButtons}}</div>
+          <button type="button" class="pref-button" popovertarget="language-menu" aria-haspopup="true" aria-label="{{languageLabel}}: {{languageName}}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" /></svg>
+            <span>{{langCode}}</span>
+          </button>
+          <div id="language-menu" class="pref-menu" popover>
+            <p class="pref-menu-title">{{languageLabel}}</p>
+            <nav class="lang-switch" aria-label="{{languageLabel}}">{{languageLinks}}</nav>
+          </div>
+          <button type="button" class="pref-button" popovertarget="theme-menu" aria-haspopup="true" aria-label="{{themeLabel}}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-1-.8-1.4-.8-2.4 0-1 .8-1.8 1.9-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10.5" cy="7.2" r="1.2" /><circle cx="15" cy="7.6" r="1.2" /></svg>
+            <span>{{themeLabel}}</span>
+          </button>
+          <div id="theme-menu" class="pref-menu" popover>
+            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="{{darkTheme}}" aria-pressed="false">{{darkTheme}}</button>
+            <p class="pref-menu-title">{{paletteLabel}}</p>
+            <div class="palette-picker" role="group" aria-label="{{paletteLabel}}">{{paletteButtons}}</div>
+          </div>
         </div>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="{{darkTheme}}" aria-pressed="false">{{darkTheme}}</button>
         <nav class="tabs" aria-label="Simulator">
           <a href="#predavanja" id="lectures-tab">{{tabLectures}}</a>
           <button type="button" data-kind="problems" aria-pressed="true">{{tabProblems}}</button>
@@ -54,7 +68,7 @@
           <summary>{{footerSummary}}</summary>
           <div class="source-copy">{{footerDetails}}</div>
         </details>
-        <p class="footer-meta"><span>© 2026. NASP simulator</span> · <span>v1.0.2 - running since 04.12.2026.</span></p>
+        <p class="footer-meta"><span>© 2026. NASP simulator</span> · <span>v1.0.3 - running since 04.12.2026.</span></p>
       </div>
     </footer>
     <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">

@@ -16,6 +16,8 @@ if (!languages.includes(language)) throw new Error(`NASP_LANG must be one of ${l
 const folderOf = (lang: Language) => (lang === 'hr' ? '' : lang + '/');
 const hrefTo = (target: Language) => (target === language ? './' : (language === 'hr' ? './' : '../') + folderOf(target));
 
+const pages: Record<Language, PageMessages> = { hr: hrPage, en: enPage, de: dePage };
+
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -27,14 +29,14 @@ function pageText(page: PageMessages): Plugin {
         lang =>
           `<a href="${hrefTo(lang)}" hreflang="${lang}" lang="${lang}" data-language="${lang}"` +
           (lang === language ? ' aria-current="true"' : '') +
-          `>${lang.toUpperCase()}</a>`
+          `><span>${pages[lang].languageName}</span><span class="pref-code">${pages[lang].langCode}</span></a>`
       )
       .join(''),
     paletteButtons: palettes
       .map(
         ({ id, swatch }) =>
-          `<button type="button" data-palette-choice="${id}" aria-pressed="false" title="${page.palettes[id]}"` +
-          ` aria-label="${page.palettes[id]}" style="--swatch: ${swatch}"></button>`
+          `<button type="button" data-palette-choice="${id}" aria-pressed="false" style="--swatch: ${swatch}">` +
+          `<span class="palette-swatch" aria-hidden="true"></span>${page.palettes[id]}</button>`
       )
       .join(''),
     footerDetails: page.footerDetails.map(paragraph => `<p>${paragraph}</p>`).join('')
@@ -52,7 +54,7 @@ function pageText(page: PageMessages): Plugin {
 
 /** One static build per language; each works from any folder, including a GitHub Pages project sub-path. */
 export default defineConfig(() => {
-  const page = { hr: hrPage, en: enPage, de: dePage }[language];
+  const page = pages[language];
   const translated = language !== 'hr';
   return {
     root: here('.'),

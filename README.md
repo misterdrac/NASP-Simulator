@@ -18,14 +18,14 @@ questions, written proofs and timed mock exams.
 | **Mock midterm / mock final** | Timed exams (90–150 min) with the real composition and scoring: 35 points for a midterm, 30 for the final |
 | **Question bank** | Every question type in one searchable list |
 | **Proofs** | Written proofs with a model solution and criteria for self-assessment |
-| **Statistics** | Your session history, points by lecture and topics worth repeating |
+| **Statistics** | Your session history, points by lecture and topics worth repeating; download everything as a CSV file |
 | **NASP Advent House** | An animated Advent calendar with one problem a day from 1 to 24 December |
 
 Other features:
 
 - **Three languages:** Croatian (the original), English and German, covering both the interface and all course content.
-  The HR · EN · DE switch keeps the section you are on.
-- **Five colour palettes** (Forest, Ocean, Plum, Amber, Graphite), each with a light and a dark theme.
+  The language button in the header keeps the section you are on.
+- **Five colour themes** (Forest, Ocean, Plum, Amber, Graphite), each light or dark, picked from the theme button.
 - **Responsive layout** from 320 px phones to wide desktop screens. Keyboard navigation and reduced-motion support.
 - **No account, no tracking.** Sessions, answers, results, theme and palette are saved only in your browser
   (`localStorage`), so they stay on that device. Clearing the browser data removes them.

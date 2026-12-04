@@ -1,4 +1,4 @@
-/** Language links keep the current view, and the palette choice is remembered in this browser. */
+/** Header menus: language links keep the current view, and the palette choice is remembered in this browser. */
 import { defaultPalette, isPalette, paletteStorageKey, type PaletteId } from './palettes.ts';
 
 function readPalette(): PaletteId {
@@ -24,7 +24,31 @@ export function syncThemeColor() {
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = background;
 }
 
+/** Opens each menu under its button, right-aligned and kept inside the window. */
+function anchorMenus() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.pref-button[popovertarget]')) {
+    const menu = document.getElementById(button.getAttribute('popovertarget')!)!;
+    button.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('beforetoggle', event => {
+      const open = (event as ToggleEvent).newState === 'open';
+      button.setAttribute('aria-expanded', String(open));
+      if (!open) return;
+      const anchor = button.getBoundingClientRect();
+      menu.style.top = anchor.bottom + 6 + 'px';
+      menu.style.right = Math.max(8, document.documentElement.clientWidth - anchor.right) + 'px';
+    });
+  }
+  // A width change moves the buttons; a height change alone (a phone's address bar) does not.
+  let width = innerWidth;
+  window.addEventListener('resize', () => {
+    if (innerWidth === width) return;
+    width = innerWidth;
+    for (const menu of document.querySelectorAll<HTMLElement>('.pref-menu:popover-open')) menu.hidePopover();
+  });
+}
+
 export function mountPreferences(onPaletteChange = syncThemeColor) {
+  anchorMenus();
   applyPalette(readPalette(), onPaletteChange);
   document.querySelector('.palette-picker')?.addEventListener('click', event => {
     const choice = (event.target as Element).closest<HTMLElement>('[data-palette-choice]')?.dataset.paletteChoice;

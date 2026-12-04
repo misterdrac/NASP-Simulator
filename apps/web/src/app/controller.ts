@@ -38,6 +38,7 @@ import {
 import type { Draft, Field, ResultEntry, SessionKind, SessionResult, Totals } from '@nasp/study-core';
 import { adventHouseMarkup, mountAdvent } from '../views/advent-view.ts';
 import { syncThemeColor } from './preferences.ts';
+import { downloadCsv, statisticsCsv } from './statistics-csv.ts';
 import { completedCount, kindOf, questionFor } from './questions.ts';
 import type { AppState, ClientSession, ShownQuestion, StudyStore, View } from './types.ts';
 import { ui } from '@lang/ui.ts';
@@ -1567,6 +1568,16 @@ function breakdown(
   );
 }
 
+/** Downloads every saved session (not only the filtered ones) as a CSV file. */
+function exportStatistics() {
+  const csv = statisticsCsv(savedResults(), {
+    session: kind => modeNames[kind],
+    exam: exam => exams[exam as 1 | 2 | 3]?.title ?? '',
+    scope: nameFor
+  });
+  downloadCsv(csv);
+}
+
 function statistics() {
   const all = savedResults();
   const history = all.filter(
@@ -1613,7 +1624,12 @@ function statistics() {
     ui.stats.intro +
     '</p></header>' +
     retry +
-    filters;
+    filters +
+    (all.length
+      ? '<p class="stats-export"><button class="button secondary" type="button" data-action="export-csv">' +
+        ui.csv.button +
+        '</button></p>'
+      : '');
   if (!history.length) {
     return intro + '<p class="empty-state">' + (all.length ? ui.stats.noMatchingSessions : ui.stats.noSessions) + '</p>';
   }
@@ -1825,6 +1841,7 @@ function bindEvents() {
     if (action === 'finish') return finish();
     if (action === 'delete-session') return deleteSession();
     if (action === 'stats') return openView('stats');
+    if (action === 'export-csv') return exportStatistics();
   });
   screen.addEventListener(
     'toggle',

@@ -256,6 +256,34 @@ export const ui: UiMessages = {
     openSummary: 'Open summary'
   },
 
+  csv: {
+    button: 'Download statistics (.csv)',
+    fileName: 'nasp-statistics',
+    separator: ',',
+    headers: [
+      'Finished',
+      'Session',
+      'Session type',
+      'Material',
+      'Scope',
+      'Lecture',
+      'Item type',
+      'Item',
+      'Outcome',
+      'Points',
+      'Max points',
+      'Time (s)'
+    ],
+    kinds: { problems: 'Problem', theory: 'Theory question', proof: 'Proof' },
+    outcomes: {
+      correct: 'Correct',
+      partial: 'Partly correct',
+      wrong: 'Wrong',
+      skipped: 'Skipped',
+      pending: 'Awaiting self-assessment'
+    }
+  },
+
   advent: {
     title: 'NASP Advent House',
     intro: 'Open a window and solve the problem behind the door.',
