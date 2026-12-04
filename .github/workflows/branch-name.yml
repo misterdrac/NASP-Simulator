@@ -1,0 +1,19 @@
+name: branch-name
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Rulesets don't apply to forks, so PRs from forks are checked here too.
+      - name: Head branch must be feature/<topic> or bugfix/<topic>
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$HEAD" =~ ^(feature|bugfix)/[a-z0-9][a-z0-9._-]*$ ]]; then
+            echo "::error::Branch '$HEAD' must be named feature/<what-it-does> or bugfix/<what-it-fixes> (lowercase, dashes)."
+            exit 1
+          fi
