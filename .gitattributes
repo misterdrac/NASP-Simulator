@@ -1,0 +1,4 @@
+# Keep LF everywhere so file hashes match the verified v21 sources on every OS.
+* text=auto eol=lf
+*.webp binary
+*.png binary
