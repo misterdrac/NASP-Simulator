@@ -35,6 +35,12 @@ export const ui: UiMessages = {
     mixedQuiz: 'Gemischtes Quiz'
   },
 
+  welcome: {
+    title: 'Willkommen',
+    text: 'Übe für beide Zwischenprüfungen und die Abschlussprüfung in NASP: Aufgaben, Theorie, Probeprüfungen und Beweise an einem Ort.',
+    start: 'Starten'
+  },
+
   storageError: 'Der Browser kann keine Daten speichern. Änderungen können nach dem Aktualisieren verloren gehen.',
 
   submitLabels: {

@@ -35,6 +35,12 @@ export const ui: UiMessages = {
     mixedQuiz: 'Mixed quiz'
   },
 
+  welcome: {
+    title: 'Welcome',
+    text: 'Practise for both midterms and the final exam in NASP: problems, theory, mock exams and proofs in one place.',
+    start: 'Start'
+  },
+
   storageError: 'The browser cannot save data. Changes may be lost after a refresh.',
 
   submitLabels: {

@@ -1,8 +1,7 @@
 /** Static page text (index.html). The Vite build fills the {{key}} placeholders from this module. */
-const library = (fileId: string, text: string) =>
-  `<a href="https://chatgpt.com/library?file_id=${fileId}&amp;account_id=personal" target="_blank" rel="noopener">${text}</a>`;
-export const collection = (text: string) => library('libfile_a2db52304c208191a171248b6d056bd0', text);
-export const firstMidterm = (text: string) => library('libfile_1877588546688191922777c19f1dcd2e', text);
+/** The source material is named, never linked. */
+export const collection = (text: string) => text;
+export const firstMidterm = (text: string) => text;
 
 export const page = {
   lang: 'hr',
@@ -14,7 +13,23 @@ export const page = {
   languageName: 'Hrvatski',
   themeLabel: 'Tema',
   paletteLabel: 'Boje',
-  palettes: { forest: 'Šuma', ocean: 'Ocean', plum: 'Šljiva', amber: 'Jantar', graphite: 'Grafit' },
+  palettes: {
+    forest: 'Šuma',
+    ocean: 'Ocean',
+    plum: 'Šljiva',
+    amber: 'Jantar',
+    graphite: 'Grafit',
+    'season-spring': 'Proljeće',
+    'season-summer': 'Ljeto',
+    'season-autumn': 'Jesen',
+    'season-winter': 'Zima',
+    'season-christmas': 'Božić',
+    'season-halloween': 'Noć vještica',
+    'season-easter': 'Uskrs',
+    'season-valentine': 'Valentinovo',
+    'season-newyear': 'Nova godina',
+    'season-carnival': 'Maškare'
+  },
   darkTheme: 'Tamna tema',
   tabLectures: 'Predavanja',
   tabProblems: 'Zadaci',
@@ -24,6 +39,7 @@ export const page = {
   tabBank: 'Banka pitanja',
   tabProofs: 'Dokazi',
   tabStats: 'Statistika',
+  homeLabel: 'Početna',
   tabAdvent: 'NASP Adventska kućica',
   screenLabel: 'Sadržaj simulatora',
   footerSummary: 'Materijali i bodovanje',

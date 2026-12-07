@@ -32,6 +32,12 @@ export const ui = {
     mixedQuiz: 'Mješoviti kviz'
   },
 
+  welcome: {
+    title: 'Dobrodošli',
+    text: 'Vježbaj za kolokvije i završni ispit iz NASP-a: zadaci, teorija, simulacije ispita i dokazi na jednom mjestu.',
+    start: 'Započni'
+  },
+
   storageError: 'Preglednik ne može spremiti podatke. Promjene mogu nestati nakon osvježavanja.',
 
   submitLabels: {
