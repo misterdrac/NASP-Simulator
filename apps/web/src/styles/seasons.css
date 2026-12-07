@@ -900,3 +900,17 @@
     animation: none;
   }
 }
+
+/* Effects switched off in the theme menu: colours and button styles stay, everything animated goes. */
+:root[data-effects='off'][data-palette^='season-']::before,
+:root[data-effects='off'][data-palette^='season-']::after,
+:root[data-effects='off'][data-palette^='season-'] body::before,
+:root[data-effects='off'][data-palette^='season-'] body::after,
+:root[data-effects='off'] #season-mascot {
+  display: none !important;
+}
+:root[data-effects='off'] :is(.site-header, .site-footer, .button.primary)::before,
+:root[data-effects='off'] :is(.site-header, .site-footer, .button.primary)::after,
+:root[data-effects='off'] #season-mascot * {
+  animation: none !important;
+}

@@ -31,6 +31,7 @@ export const page = {
     'season-carnival': 'Maškare'
   },
   darkTheme: 'Tamna tema',
+  effectsLabel: 'Animirani efekti',
   tabLectures: 'Predavanja',
   tabProblems: 'Zadaci',
   tabTheory: 'Teorija',

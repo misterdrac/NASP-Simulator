@@ -28,6 +28,7 @@ export const page: PageMessages = {
     'season-carnival': 'Carnival'
   },
   darkTheme: 'Dark theme',
+  effectsLabel: 'Animated effects',
   tabLectures: 'Lectures',
   tabProblems: 'Problems',
   tabTheory: 'Theory',

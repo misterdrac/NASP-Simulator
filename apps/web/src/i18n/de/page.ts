@@ -28,6 +28,7 @@ export const page: PageMessages = {
     'season-carnival': 'Fasching'
   },
   darkTheme: 'Dunkles Design',
+  effectsLabel: 'Animierte Effekte',
   tabLectures: 'Vorlesungen',
   tabProblems: 'Aufgaben',
   tabTheory: 'Theorie',
