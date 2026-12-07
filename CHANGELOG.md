@@ -37,6 +37,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The footer is one slim line with the same layout on every page. The text under "Materijali i bodovanje" is centred
   and the "running since" part is removed.
 - The language button shows a flag instead of the language code.
+- Faster first load: the lecture guide and the Advent house load when their page is opened. The first script shrank
+  from about 406 kB to about 93 kB (the practice content, about 191 kB, still loads for the first page).
+- Visual tests now compare the redesigned pages (welcome, practice, lectures, bank, proofs, statistics, Advent; 1440 and
+  390 px; light and dark) with stored screenshots instead of the old v21 look. The unused image-diff packages are removed.
 
 ### Removed
 
