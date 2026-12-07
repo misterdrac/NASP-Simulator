@@ -3,6 +3,50 @@
 All notable changes to NASP Simulator. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-07
+
+### Changed
+
+- The study interface is now built with Preact (components and hooks) instead of string HTML and manual DOM updates. Same
+  look, same saved data and the same v21 course content; user text is escaped by the framework. Notes: `docs/REWRITE-NOTES.md`.
+
+### Added
+
+- Welcome page with a Start button and tiles for Lectures, Problems, Theory and Proofs. It is shown once per browser
+  session; deep links such as `#advent` skip it. The home button at the left of the navbar returns to it and clears
+  the selected tab. The page never scrolls the window. Behind the text, a slideshow of drawings, one per lecture
+  (P01-P12), cross-fades slowly.
+- Ten seasonal themes: Spring, Summer, Autumn, Winter, Christmas, Halloween, Easter, Valentine's Day, New Year and
+  Carnival. Each has a light and a dark variant derived from two seed colours, plus its own decorations: a coloured
+  strip on the header and footer, button styles (frozen in Winter, muddy in Autumn, slimy in Halloween), falling or
+  rising weather (leaves and rain, snow, petals, hearts, sparks), and a small animated character standing on the
+  footer at a random spot clear of the text. The weather is vivid on the welcome page and faint behind the content
+  everywhere else. Reduced-motion settings turn the animation off.
+- Theme icons in the theme menu (Lucide, ISC licence) and country flags in the language button and menu
+  (flag-icons, MIT licence). Licence files are kept next to the assets.
+- Unit tests for the palettes, seasonal CSS, assets and version consistency, and browser tests for the welcome page,
+  navbar, language switching, themes, footer and the removed source links. A device suite runs on an iPhone 15,
+  Galaxy S24, iPad Pro, desktop Safari (WebKit) and desktop Firefox: no sideways scrolling, menus inside the screen,
+  tappable controls.
+
+### Changed
+
+- Graphite is now the default colour theme. A theme chosen earlier is kept.
+- Layout: a translucent sticky navbar in one slim row on wide screens, with the home button and title at the far left
+  and the language and theme buttons at the far right. Rounded cards, bolder headings and a shared content width.
+- The footer is one slim line with the same layout on every page. The text under "Materijali i bodovanje" is centred
+  and the "running since" part is removed.
+- The language button shows a flag instead of the language code.
+
+### Removed
+
+- The hyperlink to the NASP problem collection (footer, lecture headings P01-P06 and problem references). The
+  slide links for P07-P12 stay.
+
+### Fixed
+
+- The local static server now sends `image/svg+xml` for SVG files.
+
 ## [1.0.3] - 2026-12-04
 
 ### Added

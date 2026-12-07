@@ -12,3 +12,4 @@ package-lock.json
 .playwright-mcp/
 tests/e2e/.artifacts/
 apps/web/index.html
+.impeccable/
