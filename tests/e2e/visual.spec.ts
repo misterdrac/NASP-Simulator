@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { appUrl, differenceRatio, referenceUrl, settled, site } from './support.ts';
+import { appUrl, referenceUrl, settled, site } from './support.ts';
 
 /**
- * v21 versus the published site on the same route, width and theme. The intentionally changed texts (the Advent
- * tab, the Advent title and the centered footer) are hidden in both screenshots, and the header controls (v21: the
- * theme toggle; now: language, palette and theme) are taken out of both layouts; everything else must match v21.
+ * Screenshots of the redesigned site against stored baselines (tests/e2e/__screenshots__), per view, width and theme.
+ * The date is fixed so the Advent calendar looks the same every day. After an intended design change, refresh them with
+ * `npx playwright test visual.spec --update-snapshots` and look at the new images before committing.
  */
 const views = [
+  { name: 'welcome', hash: '', welcome: true },
   { name: 'katalog', hash: '' },
   { name: 'P08 crveno-crna stabla', hash: '#predavanja-p08-crveno-crna' },
   { name: 'banka pitanja', hash: '#banka-pitanja' },
@@ -14,44 +15,31 @@ const views = [
   { name: 'statistika', hash: '#statistika-prazna' },
   { name: 'Advent', hash: '#advent' }
 ];
-const widths = [1440, 360];
+const widths = [1440, 390];
 const themes = ['light', 'dark'] as const;
 
-async function capture(page: Page, base: string, hash: string, theme: 'light' | 'dark') {
-  await page.goto(base + '/' + (hash === '#statistika-prazna' ? '' : hash));
+async function prepare(page: Page, hash: string, welcome: boolean, theme: 'light' | 'dark') {
+  await page.clock.setFixedTime(new Date('2026-12-07T12:00:00+01:00'));
+  if (!welcome) await page.addInitScript(() => sessionStorage.setItem('nasp-welcomed', '1'));
+  await page.goto(site(hash === '#statistika-prazna' ? '' : hash));
   await settled(page);
   if (hash === '#statistika-prazna') await page.locator('#stats-tab').click();
-  await page.evaluate(selected => {
-    document.documentElement.dataset.theme = selected;
-    for (const renamed of document.querySelectorAll('#advent-tab, .advent-header h1, .footer-inner'))
-      renamed.setAttribute('style', 'visibility:hidden');
-    for (const controls of document.querySelectorAll('.site-prefs, #theme-toggle'))
-      controls.setAttribute('style', 'display:none');
-    // Deep links scrolled under the full header; scroll again now that both headers have the same height.
-    if (location.hash.startsWith('#predavanja-')) {
-      const header = document.querySelector<HTMLElement>('.site-header')!;
-      document.documentElement.style.setProperty('--site-header-height', header.offsetHeight + 'px');
-      document.querySelector(location.hash)?.scrollIntoView();
-    }
-  }, theme);
+  await page.evaluate(selected => (document.documentElement.dataset.theme = selected), theme);
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(300);
-  return page.screenshot({ animations: 'disabled' });
+  await page.waitForTimeout(400);
 }
 
 for (const width of widths) {
   for (const theme of themes) {
-    // Skipped since 1.0.4: the redesign (navbar, welcome page, graphite default, shared footer) intentionally no longer
-    // matches the v21 screenshots. Content parity is still covered by the other specs and the unit tests.
-    test.describe.skip(`${width}px ${theme}`, () => {
+    test.describe(`${width}px ${theme}`, () => {
       test.use({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: theme });
       for (const view of views) {
-        test(view.name + ' matches v21', async ({ page }) => {
-          const reference = await capture(page, referenceUrl, view.hash, theme);
-          const current = await capture(page, appUrl, view.hash, theme);
-          const ratio = differenceRatio(reference, current);
-          test.info().annotations.push({ type: 'difference', description: (ratio * 100).toFixed(3) + ' %' });
-          expect(ratio).toBeLessThan(0.01);
+        test(view.name + ' looks as designed', async ({ page }) => {
+          await prepare(page, view.hash, Boolean(view.welcome), theme);
+          await expect(page).toHaveScreenshot(`${view.name.replaceAll(' ', '-')}-${width}-${theme}.png`, {
+            animations: 'disabled',
+            fullPage: false
+          });
         });
       }
     });
