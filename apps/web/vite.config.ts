@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import preact from '@preact/preset-vite';
 import { palettes } from './src/app/palettes.ts';
 import { page as dePage } from './src/i18n/de/page.ts';
 import { page as enPage } from './src/i18n/en/page.ts';
@@ -29,7 +30,7 @@ function pageText(page: PageMessages): Plugin {
         lang =>
           `<a href="${hrefTo(lang)}" hreflang="${lang}" lang="${lang}" data-language="${lang}"` +
           (lang === language ? ' aria-current="true"' : '') +
-          `><span>${pages[lang].languageName}</span><span class="pref-code">${pages[lang].langCode}</span></a>`
+          `><span class="flag flag-${lang}" aria-hidden="true"></span><span>${pages[lang].languageName}</span></a>`
       )
       .join(''),
     paletteButtons: palettes
@@ -60,7 +61,7 @@ export default defineConfig(() => {
     root: here('.'),
     publicDir: here('public'),
     base: './',
-    plugins: [pageText(page)],
+    plugins: [preact(), pageText(page)],
     resolve: {
       alias: [
         { find: /^@lang\/(.*)$/, replacement: here(`src/i18n/${language}/`) + '$1' },

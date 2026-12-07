@@ -7,7 +7,9 @@
     // The controller is a line-by-line port of v21 app.mjs; index checks would obscure the comparison. strict stays on.
     "noUncheckedIndexedAccess": false,
     "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
     "paths": { "@lang/*": ["./src/i18n/hr/*"] }
   },
-  "include": ["src/**/*.ts", "vite.config.ts", "../../packages/study-core/src/**/*.d.mts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts", "../../packages/study-core/src/**/*.d.mts"]
 }
