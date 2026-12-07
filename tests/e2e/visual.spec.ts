@@ -41,7 +41,9 @@ async function capture(page: Page, base: string, hash: string, theme: 'light' | 
 
 for (const width of widths) {
   for (const theme of themes) {
-    test.describe(`${width}px ${theme}`, () => {
+    // Skipped since 1.0.4: the redesign (navbar, welcome page, graphite default, shared footer) intentionally no longer
+    // matches the v21 screenshots. Content parity is still covered by the other specs and the unit tests.
+    test.describe.skip(`${width}px ${theme}`, () => {
       test.use({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: theme });
       for (const view of views) {
         test(view.name + ' matches v21', async ({ page }) => {

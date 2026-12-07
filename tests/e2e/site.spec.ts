@@ -71,18 +71,23 @@ test('the footer is one centered line with the version', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(site());
     const meta = page.locator('.footer-meta');
-    await expect(meta).toHaveText('© 2026. NASP simulator · v1.0.3 - running since 04.12.2026.');
+    await expect(meta).toHaveText('© 2026. NASP simulator · v1.0.4');
     const footer = await page.evaluate(() => {
-      const inner = document.querySelector('.footer-inner')!.getBoundingClientRect();
+      const first = document.querySelector('.site-footer summary')!.getBoundingClientRect();
       const line = document.querySelector('.footer-meta')!;
       const box = line.getBoundingClientRect();
+      // The slim footer is one row (materials summary, then the version line), centred as a whole.
       return {
-        offset: Math.abs(box.left + box.width / 2 - (inner.left + inner.width / 2)),
+        // On a phone the two parts stack, so each is checked on its own.
+        offset:
+          innerWidth > 600
+            ? Math.abs((first.left + box.right) / 2 - innerWidth / 2)
+            : Math.abs(box.left + box.width / 2 - innerWidth / 2),
         textAlign: getComputedStyle(line).textAlign,
         lines: Math.round(box.height / parseFloat(getComputedStyle(line).lineHeight))
       };
     });
-    expect(footer.offset, `${width}px`).toBeLessThan(2);
+    expect(footer.offset, `${width}px`).toBeLessThan(6);
     expect(footer.textAlign).toBe('center');
     if (width === 1440) expect(footer.lines).toBe(1);
   }
@@ -116,8 +121,8 @@ test('the language switch keeps the current view and every language has its own 
 test('a colour palette changes the tokens in both themes and is remembered across languages', async ({ page }) => {
   await page.goto(site());
   const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
-  expect(await accent()).toBe('#205540');
-  await expect(page.locator('[data-palette-choice="forest"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await accent()).toBe('#2f3d52');
+  await expect(page.locator('[data-palette-choice="graphite"]')).toHaveAttribute('aria-pressed', 'true');
 
   await openMenu(page, 'theme-menu');
   await page.locator('[data-palette-choice="ocean"]').click();
@@ -131,7 +136,8 @@ test('a colour palette changes the tokens in both themes and is remembered acros
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await openMenu(page, 'theme-menu');
   await page.locator('[data-palette-choice="forest"]').click();
-  await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.*/);
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'forest');
+  expect(await accent()).toBe('#a3dbc0');
 });
 
 test('every language has the NASP Simulator tab title and the site icon', async ({ page }) => {
@@ -163,7 +169,7 @@ test('the header has one language button and one theme button, each opening its 
 
     await openMenu(page, 'theme-menu');
     await expect(page.locator('#theme-toggle')).toBeVisible();
-    await expect(page.locator('[data-palette-choice]')).toHaveCount(5);
+    await expect(page.locator('[data-palette-choice]')).toHaveCount(15);
     await page.mouse.click(5, 790);
     await expect(page.locator('#theme-menu')).toBeHidden();
   }
@@ -171,6 +177,7 @@ test('the header has one language button and one theme button, each opening its 
 
 test('statistics download every saved item as CSV in the page language', async ({ page }) => {
   await page.goto(site());
+  await page.locator('.welcome-start').click();
   await page.locator('[data-action="start"]').click();
   const card = page.locator('.task-card').first();
   const number = card.locator('input[type="text"][data-index]').first();

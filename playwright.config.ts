@@ -20,6 +20,22 @@ export default defineConfig({
     timezoneId: 'Europe/Zagreb',
     trace: 'retain-on-failure'
   },
+  projects: [
+    { name: 'desktop', testIgnore: /devices\.spec/ },
+    { name: 'iphone-15', testMatch: /devices\.spec/, use: { ...devices['iPhone 15'] } },
+    { name: 'galaxy-s24', testMatch: /devices\.spec/, use: { ...devices['Galaxy S24'] } },
+    { name: 'ipad-pro', testMatch: /devices\.spec/, use: { ...devices['iPad Pro 11'] } },
+    {
+      name: 'safari-desktop',
+      testMatch: /devices\.spec/,
+      use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }
+    },
+    {
+      name: 'firefox-desktop',
+      testMatch: /devices\.spec/,
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } }
+    }
+  ],
   webServer: [
     {
       command: 'node scripts/serve-reference.mjs build/pages-preview 8090',

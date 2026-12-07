@@ -5,14 +5,14 @@ import { settled, site } from './support.ts';
  * The layout is fluid: no view may scroll the page sideways at any common width. Wide content
  * (the tab row, tables, red-black trees) scrolls inside its own container, as in v21.
  */
-const widths = [320, 375, 414, 768, 1024, 1280, 1920];
+const widths = [320, 360, 390, 430, 768, 1024, 1280, 1920, 2560];
 const routes = ['', '#predavanja-p01', '#predavanja-p08-crveno-crna', '#banka-pitanja', '#dokazi', '#advent'];
 
 async function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test('every view fits the screen width from 320 to 1920 px', async ({ page }) => {
+test('every view fits the screen width from 320 to 2560 px', async ({ page }) => {
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
