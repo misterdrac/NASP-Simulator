@@ -1,12 +1,22 @@
 /** Content pages: welcome, question bank, proofs, lecture guide, Advent house. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+
+/** Loads a module the first time its page opens, so the first screen stays small. */
+function useModule<T>(load: () => Promise<T>): T | undefined {
+  const [module, setModule] = useState<T>();
+  useEffect(() => {
+    let live = true;
+    void load().then(loaded => live && setModule(loaded));
+    return () => void (live = false);
+  }, []);
+  return module;
+}
 import { lectures } from '@nasp/study-core/v21/problems.mjs';
 import { theoryCards } from '@nasp/study-core/v21/theory.mjs';
 import { exams, resolveQuestion } from '@nasp/study-core/v21/practice.mjs';
 import { proofs } from '@nasp/study-core/v21/proofs.mjs';
-import { lectureAt, lectureGuide, mountLectureGuide } from '@nasp/study-core/v21/lecture-guide.mjs';
 import { welcomeSlides } from '../views/welcome-slides.ts';
-import { adventHouseMarkup, mountAdvent } from '../views/advent-view.ts';
+import { lectureAt } from './route.ts';
 import { ui } from '@lang/ui.ts';
 import { app, leaveWelcome, navigate, save, storageError, touch } from './store.ts';
 import { StudyFilters } from './ready.tsx';
@@ -69,23 +79,29 @@ function Island({ html, mount }: { html: string; mount: (box: HTMLElement) => vo
 }
 
 export function Lectures() {
+  const guide = useModule(() => import('@nasp/study-core/v21/lecture-guide.mjs'));
+  if (!guide) return null;
   return (
     <Island
-      html={lectureGuide(lectureAt(location.hash))}
+      html={guide.lectureGuide(lectureAt(location.hash))}
       mount={box => {
-        mountLectureGuide(box);
+        guide.mountLectureGuide(box);
         // The P01–P06 collection is no longer linked; the guide's source file stays as in v21.
         for (const link of box.querySelectorAll<HTMLElement>(
           '.lecture-article[data-lecture-id] .lecture-heading .lecture-actions a'
         ))
           if ((link.closest('[data-lecture-id]') as HTMLElement).dataset.lectureId! <= 'P06') link.remove();
+        if (lectureAt(location.hash)) box.querySelector(location.hash)?.scrollIntoView();
+        if (app.focus) box.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
       }}
     />
   );
 }
 
 export function Advent() {
-  return <Island html={adventHouseMarkup()} mount={box => void mountAdvent(box, app.store.advent, storageError)} />;
+  const house = useModule(() => import('../views/advent-view.ts'));
+  if (!house) return null;
+  return <Island html={house.adventHouseMarkup()} mount={box => void house.mountAdvent(box, app.store.advent, storageError)} />;
 }
 
 const searchText = (value: string) =>

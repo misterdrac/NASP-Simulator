@@ -1,7 +1,7 @@
 /** Root component: picks the view for the saved state and keeps the static shell (navbar, hash, focus) in step. */
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { practiceAt } from '@nasp/study-core/v21/practice.mjs';
-import { lectureAt } from '@nasp/study-core/v21/lecture-guide.mjs';
+import { lectureAt } from './route.ts';
 import type { SessionKind } from '@nasp/study-core';
 import { moveMascot } from '../app/season.ts';
 import { syncThemeColor } from '../app/preferences.ts';

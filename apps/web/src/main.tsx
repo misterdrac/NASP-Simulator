@@ -1,5 +1,4 @@
 import { render } from 'preact';
-import { lectureAt } from '@nasp/study-core/v21/lecture-guide.mjs';
 import { practiceAt } from '@nasp/study-core/v21/practice.mjs';
 import { mountSeason } from './app/season.ts';
 import { mountPreferences } from './app/preferences.ts';
@@ -18,5 +17,3 @@ const startingPractice = practiceAt(location.hash);
 if (startingPractice) openPractice(startingPractice);
 else if (startingView && app.state.view !== startingView) openView(startingView as View);
 else navigate();
-if (startingView === 'lectures' && lectureAt(location.hash))
-  document.querySelector('#screen')!.querySelector(location.hash)?.scrollIntoView();
