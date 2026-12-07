@@ -11,8 +11,7 @@ function readPalette(): PaletteId {
 }
 
 function applyPalette(palette: PaletteId, onChange: () => void) {
-  if (palette === defaultPalette) delete document.documentElement.dataset.palette;
-  else document.documentElement.dataset.palette = palette;
+  document.documentElement.dataset.palette = palette;
   for (const button of document.querySelectorAll<HTMLElement>('[data-palette-choice]'))
     button.setAttribute('aria-pressed', String(button.dataset.paletteChoice === palette));
   onChange();
