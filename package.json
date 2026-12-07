@@ -1,8 +1,8 @@
 {
   "name": "nasp",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
-  "description": "NASP v1.0.3 — statični simulator za Napredne algoritme i strukture podataka (podaci ostaju u pregledniku)",
+  "description": "NASP v1.0.4 — statični simulator za Napredne algoritme i strukture podataka (podaci ostaju u pregledniku)",
   "type": "module",
   "engines": {
     "node": ">=22.12"
