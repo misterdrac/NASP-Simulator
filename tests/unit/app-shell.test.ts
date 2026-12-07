@@ -368,3 +368,12 @@ describe('release files', () => {
     expect(read(root('scripts/serve-reference.mjs'))).toContain("'.svg': 'image/svg+xml'");
   });
 });
+
+describe('lazy lecture routing', () => {
+  it('finds the same lectures as the v21 lecture guide', async () => {
+    const { lectureAt: v21 } = await import('@nasp/study-core/v21/lecture-guide.mjs');
+    const { lectureAt } = await import('../../apps/web/src/ui/route.ts');
+    for (const hash of ['', '#advent', '#predavanja-p01', '#predavanja-p12', '#predavanja-p13', '#predavanja-p08-crveno-crna'])
+      expect(lectureAt(hash), hash).toBe(v21(hash));
+  });
+});

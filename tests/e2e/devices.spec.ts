@@ -72,3 +72,24 @@ test('a seasonal theme keeps the page inside the screen', async ({ page }) => {
   await settled(page);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
+
+test('seasonal weather runs on this device and can be switched off for any theme', async ({ page }) => {
+  await page.goto(site());
+  await settled(page);
+  await page.evaluate(() => (document.documentElement.dataset.palette = 'season-autumn'));
+  const weather = () =>
+    page.evaluate(() => {
+      const layer = getComputedStyle(document.documentElement, '::before');
+      return { shown: layer.display !== 'none', animated: layer.animationName !== 'none' };
+    });
+  expect(await weather()).toEqual({ shown: true, animated: true });
+  await page.locator('[popovertarget="theme-menu"]').click();
+  await page.locator('#effects-toggle').click();
+  expect((await weather()).shown).toBe(false);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-effects', 'off');
+  await page.locator('[popovertarget="theme-menu"]').click();
+  await expect(page.locator('#effects-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#effects-toggle').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-effects', 'off');
+});
